@@ -78,6 +78,21 @@ Este repo es público y no contiene datos ni contraseñas.
   navegador para que las medidas en cm sean exactas.
 - La plantilla se guarda y se sincroniza con los demás dispositivos.
 
+## Conteo diario, guía de salud y plan de ponedoras
+- **Conteo diario** (Más → Gestión, Inicio o el panel de Vacas/Ovejas): cuántos
+  animales hay hoy en cada potrero contra los asignados; marca faltantes,
+  guarda historial y permite mover animales de potrero. Si faltan animales,
+  aparece una alerta en Inicio.
+- **Guía de salud animal**: enfermedades comunes de gallinas, vacas y ovejas
+  con síntomas, tratamiento y prevención; buscador y opción de guardarlas en
+  las notas de enfermedades. Es información general: el veterinario define
+  el producto y la dosis.
+- **Plan de manejo de ponedoras**: de la pollita al descarte, semana a semana
+  (vacunas, alimento, luz, metas de producción, descarte) y cómo reconocer una
+  gallina vieja o que no pone. Con la fecha de nacimiento del lote, cada
+  galpón muestra su semana y lo que le toca; Inicio avisa de vacunas y de
+  postura por debajo de 70 %.
+
 ## Actualizar la app
 Sube el nuevo `index.html` y cambia `VERSION` en `sw.js`
 (por ejemplo `pecuaria-v2`). Así los teléfonos descargan la versión nueva.

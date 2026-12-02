@@ -458,6 +458,53 @@ html[data-theme="dark"] .alert .ai{background:rgba(0,0,0,.2)}
   #zona-imp img{display:block;break-after:page;page-break-after:always;margin:0}
   #zona-imp img:last-child{break-after:auto;page-break-after:auto}
 }
+
+/* Conteo diario */
+.cont-fila{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--outline)}
+.cont-nom b{display:block}.cont-nom span{font-size:13px;color:var(--muted)}
+.cont-num{display:flex;align-items:center;gap:4px}
+.cont-num input{width:72px;text-align:center;font-size:20px;font-weight:700;font-family:var(--f-display);border:1px solid var(--outline);background:var(--bg);border-radius:12px;height:46px}
+.cont-num .iconbtn{font-size:24px;font-weight:700;background:var(--surface2)}
+.cont-dif{grid-column:1/-1;justify-self:start}.cont-dif:empty{display:none}
+.cont-total{display:flex;align-items:center;gap:10px;padding:14px 0}
+.cont-total span:first-child{color:var(--muted);flex:1}.cont-total b{font-family:var(--f-display);font-size:24px}
+.mov-lista{display:flex;flex-direction:column;gap:6px}
+.mov-item{display:flex;gap:12px;align-items:center;padding:10px 12px;border:1px solid var(--outline);border-radius:14px;cursor:pointer}
+.mov-item input{width:22px;height:22px;accent-color:var(--primary)}
+.mov-item small{display:block;color:var(--muted);font-size:12px}
+/* Guía y plan */
+.aviso-vet{background:var(--accent-soft);color:var(--accent-ink);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.5;margin:4px 0 12px}
+.guia-lista{display:flex;flex-direction:column;gap:8px}
+.guia-item{background:var(--surface);border:1px solid var(--outline);border-radius:var(--r);overflow:hidden}
+.guia-item summary{list-style:none;cursor:pointer;padding:14px 16px;display:flex;flex-direction:column;gap:3px}
+.guia-item summary::-webkit-details-marker{display:none}
+.guia-item[open] summary{border-bottom:1px solid var(--outline);background:color-mix(in srgb,var(--ac) 7%,var(--surface))}
+.g-n{font-weight:700;font-family:var(--f-display);font-size:16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.g-a{font-size:12.5px;color:var(--muted)}
+.g-cuerpo{padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px}
+.g-cuerpo b{font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--ac)}
+.g-cuerpo p{margin:3px 0 0;line-height:1.55}
+.g-cuerpo .btn{align-self:flex-start;min-height:40px;font-size:14px}
+.fuentes{display:flex;flex-direction:column;gap:6px;font-size:13.5px}
+.fuentes a{color:var(--primary)}
+.lotes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.lote{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px;border-radius:var(--r);border:1px solid var(--outline);background:var(--surface);cursor:pointer;text-align:left}
+.lote .sem{font-family:var(--f-display);font-weight:900;font-size:22px;color:var(--c-gallina)}
+.lote small{color:var(--muted)}
+.plan{display:flex;flex-direction:column;gap:12px;position:relative}
+.etapa{background:var(--surface);border:1px solid var(--outline);border-radius:var(--r);padding:16px;border-left:5px solid var(--outline)}
+.etapa.activa{border-left-color:var(--accent);box-shadow:var(--shadow)}
+.et-cab{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.et-cab b{font-family:var(--f-display);font-size:18px;font-weight:800}
+.et-sem{font-size:12px;font-weight:700;background:var(--band);color:var(--on-band);padding:3px 10px;border-radius:999px}
+.et-al,.et-meta{font-size:14px;line-height:1.5;margin:3px 0}
+.et-meta{color:var(--muted)}
+.hitos{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.hitos li{display:flex;gap:10px;font-size:14px;line-height:1.5}
+.hitos li>span:first-child{flex:none}
+.pl-h{display:block;margin-top:12px;font-family:var(--f-display)}
+.senales{display:flex;flex-direction:column;gap:12px}
+.senales b{font-family:var(--f-display)}.senales p{margin:2px 0 0;line-height:1.5;color:var(--muted)}
 </style>
 
 </head>
@@ -546,7 +593,7 @@ const ESP = {
 const espDeValor = v => Object.keys(ESP).find(k => ESP[k].valor === v);
 const HUEVOS_POR_CARTON = 15;
 // Firma del estudio que creó la app
-const FIRMA_RF = `<a class="firma-rf" href="https://andygu444.github.io/rfcreativestudio/" target="_blank" rel="noopener" title="RF Creative Studio">Hecho por <b>RF</b></a>`;
+const FIRMA_RF = `<a class="firma-rf" href="https://rfcreativestudio.com/" target="_blank" rel="noopener" title="RF Creative Studio">Hecho por <b>RF</b></a>`;
 // Logo de la finca incrustado para que se vea aunque no haya internet
 const GALLINA = 'data:image/png;base64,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';
 const LOGO_GRANDE = 'data:image/webp;base64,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';
@@ -597,7 +644,7 @@ const IDB = (() => {
 
 const ahora = () => Date.now();
 const toca = r => { if (r) r._mod = ahora(); return r; };   // marca un registro como cambiado
-const COLECCIONES = ['galpones','huevos','perdidas','potreros','animales','tratamientos','enfermedades','stock','compradores','pedidos','gastos','usuarios','ajustes'];
+const COLECCIONES = ['galpones','huevos','perdidas','potreros','animales','tratamientos','enfermedades','stock','compradores','pedidos','gastos','usuarios','ajustes','conteos'];
 function vacia(){ const o = {_borrados:{}}; COLECCIONES.forEach(c=>o[c]=[]); return o; }
 function normalizar(d){ d = d || {}; COLECCIONES.forEach(c=>{ if(!Array.isArray(d[c])) d[c]=[]; }); if(!d._borrados) d._borrados={}; return typeof migrarEstados==='function' ? migrarEstados(d) : d; }
 
@@ -767,7 +814,7 @@ async function sincronizar({silencioso=true} = {}){
     SYNC.corriendo = false;
     SYNC.pendFotos = (await fotosPendientes()).length;
     guardarDB(false);
-    if (JSON.stringify(DB) !== antes && !FORM && actual().v!=='etiquetas') render();       // llegaron cambios de otro dispositivo
+    if (JSON.stringify(DB) !== antes && !FORM && !['etiquetas','conteo'].includes(actual().v)) render();       // llegaron cambios de otro dispositivo
     pintarSync();
     if (SYNC.otra){ SYNC.otra = false; programarSync(500); }
   }
@@ -1087,9 +1134,9 @@ function marcarEnviada(p, tipo){ p.enviada = new Date().toISOString(); p.enviada
 function semilla(){
   const H = hoy();
   const galpones = [
-    {id:'g1', nombre:'Galpón A', raza:'Lohmann Brown', aves:482, avesIniciales:500, fechaIngreso:sumarDias(H,-210)},
-    {id:'g2', nombre:'Galpón B', raza:'Hy-Line W-36', aves:351, avesIniciales:360, fechaIngreso:sumarDias(H,-150)},
-    {id:'g3', nombre:'Galpón C', raza:'Isa Brown', aves:226, avesIniciales:240, fechaIngreso:sumarDias(H,-95)},
+    {id:'g1', nombre:'Galpón A', raza:'Lohmann Brown', aves:482, avesIniciales:500, fechaIngreso:sumarDias(H,-385), nacimiento:sumarDias(H,-497)},
+    {id:'g2', nombre:'Galpón B', raza:'Hy-Line W-36', aves:351, avesIniciales:360, fechaIngreso:sumarDias(H,-150), nacimiento:sumarDias(H,-262)},
+    {id:'g3', nombre:'Galpón C', raza:'Isa Brown', aves:226, avesIniciales:240, fechaIngreso:sumarDias(H,-95), nacimiento:sumarDias(H,-200)},
   ];
   const huevos = [];
   for (let d = 59; d >= 0; d--) galpones.forEach(g => {
@@ -1179,7 +1226,12 @@ function semilla(){
     {id:uid(), nombre:'Laura Solís', email:'laura@pecuaria.app', rol:'CONTADOR', activo:'No'},
   ];
   const ajustes = [{...EMPRESA_DEF, nombre:'Granja El Amanecer', cedula:'3-101-000000', telefono:'8888-1234', correo:'ventas@granjaelamanecer.cr', direccion:'Costa Rica', sinpe:'8888-1234', sinpeNombre:'Granja El Amanecer'}];
-  return {galpones, huevos, perdidas, potreros, animales, tratamientos, enfermedades, stock, compradores, pedidos, gastos, usuarios, ajustes};
+  const conteos = [];
+  [['Vaca',[['p1',4],['p2',1],['p3',3]]],['Oveja',[['p4',4],['p5',2]]]].forEach(([esp, pots])=>{
+    for (let d=3; d>=1; d--){ const por = pots.map(([pid,n])=>({potreroId:pid, nombre:potreros.find(p=>p.id===pid).nombre, esperados:n, contados: d===2 && pid==='p1' ? n-1 : n}));
+      conteos.push({id:uid(), especie:esp, fecha:sumarDias(H,-d), porPotrero:por, esperados:por.reduce((s,x)=>s+x.esperados,0), contados:por.reduce((s,x)=>s+x.contados,0), notas: d===2 && esp==='Vaca' ? 'Una vaca apareció al día siguiente en el potrero vecino' : '', quien:'José Vargas'}); }
+  });
+  return {galpones, huevos, perdidas, potreros, animales, tratamientos, enfermedades, stock, compradores, pedidos, gastos, usuarios, ajustes, conteos};
 }
 
 // ---------------- Cálculos (Calculos.kt) ----------------
@@ -1214,7 +1266,7 @@ const animalPorCodigo = c => DB.animales.find(a=>a.codigo===c);
 const estadoBadge = e => ({Pendiente:'warn', Entregado:'ok', Anulado:'bad', Cancelado:'ok', 'Pendiente de pago':'warn', Preñada:'info', Lactando:'ok', Seco:'', Activo:'', Vendido:'bad', Muerto:'bad', 'En uso':'ok', Descanso:'warn'}[e] ?? '');
 const ENT = {
   galpones:{ titulo:'Galpones', uno:'galpón', emo:'🏠', detalle:'galpon',
-    campos:()=>[{k:'nombre',l:'Nombre',req:1},{k:'raza',l:'Raza / línea genética'},{k:'aves',l:'Aves actuales',t:'number',req:1},{k:'avesIniciales',l:'Aves al ingresar',t:'number'},{k:'fechaIngreso',l:'Fecha de ingreso',t:'date'}],
+    campos:()=>[{k:'nombre',l:'Nombre',req:1},{k:'raza',l:'Raza / línea genética'},{k:'aves',l:'Aves actuales',t:'number',req:1},{k:'avesIniciales',l:'Aves al ingresar',t:'number'},{k:'fechaIngreso',l:'Fecha de ingreso',t:'date'},{k:'nacimiento',l:'Fecha de nacimiento de las pollitas',t:'date',hint:'Con esta fecha la app sabe en qué semana va el lote y qué le toca'}],
     item:g=>({t1:g.nombre, t2:`${g.raza||'Sin raza'} · ${num(g.aves)} aves`, rt:`<b>${num(C.huevosDia(hoy(),g.id))}</b><span class="muted">huevos hoy</span>`}),
     resumen:l=>[{l:'Galpones',v:l.length},{l:'Aves totales',v:num(l.reduce((s,g)=>s+Number(g.aves),0))}] },
   huevos:{ titulo:'Recolección de huevos', uno:'registro', emo:'🥚',
@@ -1362,6 +1414,11 @@ function alertas(){
     DB.animales.filter(a=>a.sexo==='Hembra'&&C.retiro(a).leche).forEach(a=>{
       out.push({cls:'bad', i:'🥛', t:`No vender leche de ${a.nombre} (${a.codigo})`, d:`Retiro hasta el ${fFecha(C.retiro(a).leche)}`, go:{v:'detalle',p:{ent:'animales',id:a.id}}}); });
   }
+  if (puede('GANADERIA')){
+    ['vacas','ovejas'].forEach(k=>{ const c = conteoDe(ESP[k].valor, hoy()); if (c && c.contados < c.esperados)
+      out.push({cls:'bad', i:'🔢', t:`Faltan ${c.esperados-c.contados} ${ESP[k].nombre.toLowerCase()} en el conteo de hoy`, d:`Se contaron ${c.contados} de ${c.esperados}${c.notas?' · '+c.notas:''}`, go:{v:'conteo',p:{esp:k}}}); });
+  }
+  if (puede('AVICOLA')) out.push(...avisosPlan());
   if (puede('STOCK')){
     DB.stock.filter(s=>Number(s.cantidad)<=Number(s.minimo)).forEach(s=>{
       out.push({cls:'warn', i:'📦', t:`Stock bajo: ${s.producto}`, d:`Quedan ${num(s.cantidad)} ${s.unidad} (${ESP[espDeValor(s.area)]?.nombre||s.area})`, go:{v:'lista',p:{ent:'stock',esp:espDeValor(s.area)}}}); });
@@ -1389,6 +1446,7 @@ V.inicio = () => {
   const q=[];
   if (puede('AVICOLA')) q.push({e:'🥚',l:'Registrar huevos',a:'nuevo',p:{ent:'huevos'}},{e:'⚠️',l:'Registrar pérdida',a:'nuevo',p:{ent:'perdidas'}});
   if (puede('PEDIDOS')) q.push({e:'🧾',l:'Nuevo pedido',a:'nuevo',p:{ent:'pedidos'}});
+  if (puede('GANADERIA')) q.push({e:'🔢',l:'Contar animales',a:'go',p:{v:'conteo',p:{esp:'vacas'}}});
   if (puede('GANADERIA')) q.push({e:'💉',l:'Aplicar tratamiento',a:'go',p:{v:'elegirEspecie',p:{ent:'tratamientos'}}},{e:'🐄',l:'Nueva vaca',a:'nuevo',p:{ent:'animales',esp:'vacas'}},{e:'🐑',l:'Nueva oveja',a:'nuevo',p:{ent:'animales',esp:'ovejas'}});
   if (puede('REPORTES')&&!puede('AVICOLA')) q.push({e:'💸',l:'Registrar gasto',a:'nuevo',p:{ent:'gastos'}});
   html += `<div class="cols2"><div>`;
@@ -1432,6 +1490,7 @@ V.especie = ({esp}) => {
       {e:'🥚',n:'Huevos',c:'Recolección diaria',cnt:num(C.huevosDia()),go:{v:'lista',p:{ent:'huevos'}}},
       {e:'⚠️',n:'Pérdidas',c:'Últimos 30 días',cnt:perd30,go:{v:'lista',p:{ent:'perdidas'}}},
       {e:'💉',n:'Vacunas',c:'Plan sanitario',cnt:DB.tratamientos.filter(t=>t.especie==='Gallina').length,go:{v:'lista',p:{ent:'tratamientos',esp}}},
+      {e:'📅',n:'Plan semanal',c:'Vacunas, alimento y descarte',cnt:'📋',go:{v:'planPonedoras'}},
       {e:'🏷️',n:'Etiquetas',c:'Para los cartones',cnt:'🖨️',go:{v:'etiquetas'}},
       {e:'🩺',n:'Enfermedades',c:'Notas y tratamientos',cnt:DB.enfermedades.filter(x=>x.especie==='Gallina').length,go:{v:'lista',p:{ent:'enfermedades',esp}},perm:'ENFERMEDADES'},
       {e:'📦',n:'Inventario',c:'Alimento e insumos',cnt:DB.stock.filter(s=>s.area==='Gallina').length,go:{v:'lista',p:{ent:'stock',esp}},perm:'STOCK'},
@@ -1445,6 +1504,7 @@ V.especie = ({esp}) => {
     const prox = partos.map(a=>diasEntre(hoy(),C.parto(a))).filter(d=>d>=0).sort((a,b)=>a-b)[0];
     tiles = [
       {e:E.emo,n:esp==='vacas'?'Hato':'Rebaño',c:'Fichas de cada animal',cnt:vivos.length,go:{v:'lista',p:{ent:'animales',esp}}},
+      {e:'🔢',n:'Conteo diario',c:(()=>{ const c=conteoDe(E.valor,hoy()); return c ? `Hoy: ${resultadoConteo(c).t.toLowerCase()}` : 'Aún no se cuenta hoy'; })(),cnt:(()=>{ const c=conteoDe(E.valor,hoy()); return c ? `${c.contados}/${c.esperados}` : '—'; })(),go:{v:'conteo',p:{esp}}},
       {e:'🍼',n:'Reproducción',c:prox!==undefined?`Próximo parto en ${prox} días`:'Partos y servicios',cnt:partos.length,go:{v:'repro',p:{esp}}},
       {e:'💉',n:'Sanidad',c:'Vacunas y tratamientos',cnt:DB.tratamientos.filter(t=>t.especie===E.valor).length,go:{v:'lista',p:{ent:'tratamientos',esp}}},
       {e:'🌾',n:esp==='ovejas'?'Corrales':'Potreros',c:'Rotación de pastos',cnt:DB.potreros.filter(p=>p.especie===E.valor).length,go:{v:'lista',p:{ent:'potreros',esp}},perm:'POTREROS'},
@@ -1577,6 +1637,13 @@ D.galpon = (g, acciones) => {
     <div class="dsub"><span class="badge">${esc(g.raza||'Sin raza')}</span><span class="badge">Ingreso: ${fFecha(g.fechaIngreso)}</span></div>
     ${statStrip([{l:'Aves',v:num(g.aves),ac:E.ac},{l:'Postura hoy',v:post.toFixed(1)+'%',ac:E.ac},{l:'Mortalidad',v:C.mortalidad(g).toFixed(1)+'%',ac:E.ac}])}
     <div class="section-title">Huevos hoy</div><div class="card pad"><b style="font-size:22px">${num(hHoy)}</b> huevos · <span class="badge info">${ct} cartones${r?` + ${r}`:''}</span></div>
+    ${(()=>{ const sm = semanaLote(g); if (!sm) return `<div class="section-title">Plan del lote</div><div class="card pad muted">Agrega la fecha de nacimiento de las pollitas para ver en qué semana va el lote y qué le toca.</div>`;
+      const et = etapaDe(sm), hs = hitosSemana(sm).filter(x=>!x.rep), sig = HITOS_PONEDORA.filter(x=>x.d>sm).slice(0,2);
+      return `<div class="section-title">Plan del lote <small>Semana ${sm} · ${esc(et.n)}</small></div><div class="card pad plan-lote">
+        <div class="et-al">🌾 <b>Alimento:</b> ${esc(et.alimento)}</div>
+        ${hs.length?`<b class="pl-h">Esta semana</b><ul class="hitos">${hs.map(x=>`<li><span>${ICO_HITO[x.c]}</span><span>${esc(x.t)}</span></li>`).join('')}</ul>`:'<div class="muted" style="margin:8px 0">Sin tareas especiales esta semana.</div>'}
+        ${sig.length?`<b class="pl-h">Lo que viene</b><ul class="hitos">${sig.map(x=>`<li><span>${ICO_HITO[x.c]}</span><span><b>Sem. ${x.d}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>`:''}
+        <button class="btn tonal block mt" data-a="go" data-p="${jp({v:'planPonedoras'})}">📅 Ver plan completo</button></div>`; })()}
     </div><div><div class="section-title">Producción · 14 días</div><div class="card pad">${lineChart(pts,E.ac)}</div>
     <div class="btnrow mt"><button class="btn fill" data-a="nuevo" data-p="${jp({ent:'huevos',pre:{galponId:g.id}})}">🥚 Registrar huevos</button><button class="btn out" data-a="nuevo" data-p="${jp({ent:'perdidas',pre:{galponId:g.id}})}">⚠️ Pérdida</button></div>
     <div class="section-title">Pérdidas registradas (${perd.length})</div>${perd.length?`<div class="list">${perd.slice(0,10).map(p=>fila('perdidas',p,E.ac)).join('')}</div>`:'<div class="muted">Sin pérdidas.</div>'}${acciones}</div></div>`;
@@ -1649,6 +1716,9 @@ V.mas = () => {
   let body = `<div class="card pad" style="display:flex;gap:14px;align-items:center"><div class="av" style="width:56px;height:56px">${ic('user')}</div><div><b style="font-size:17px">${esc(DB.usuarios.find(u=>u.rol===S.rol)?.nombre||r.etq)}</b><div class="muted">${r.etq}</div></div></div>`;
   body += `<div class="section-title">Gestión</div><div class="list">`;
   if (puede('STOCK')) body += item('📦','Inventario general','Insumos de todas las áreas','go',{v:'inventario'});
+  if (puede('GANADERIA')) body += item('🔢','Conteo diario de animales','Cuántas vacas y ovejas hay hoy en cada potrero','go',{v:'conteo',p:{esp:'vacas'}});
+  if (puede('AVICOLA')||puede('GANADERIA')||puede('ENFERMEDADES')) body += item('🩺','Guía de salud animal','Enfermedades comunes, síntomas y tratamiento','go',{v:'guiaSalud'});
+  if (puede('AVICOLA')) body += item('📅','Plan de manejo de ponedoras','De la pollita al descarte, semana a semana','go',{v:'planPonedoras'});
   if (puede('AVICOLA')||puede('PEDIDOS')) body += item('🏷️','Etiquetas para huevos','Diseña e imprime las etiquetas de los cartones','go',{v:'etiquetas'});
   if (puede('PEDIDOS')) body += item('🧾','Perfil de facturación','Datos del negocio que salen en las facturas','editarEmpresa');
   if (puede('REPORTES')) body += item('💸','Gastos','Registro de egresos','go',{v:'lista',p:{ent:'gastos'}});
@@ -1920,6 +1990,264 @@ async function etqArchivo(tipo){
   await descargarBlob(pdf, `${etqNombre(F)}.pdf`); snack(`PDF guardado · ${copias} ${copias===1?'hoja':'hojas'}`);
 }
 
+// =====================================================================
+//  CONTEO DIARIO DE ANIMALES (vacas y ovejas)
+//  Cada día se cuentan los animales de cada potrero y se comparan con los
+//  que están asignados. Un conteo por especie y por día (se puede corregir).
+// =====================================================================
+const vivosDe = valor => DB.animales.filter(a=>a.especie===valor && !['Vendido','Muerto'].includes(a.estado));
+function gruposConteo(valor){
+  const vivos = vivosDe(valor);
+  const g = DB.potreros.filter(p=>p.especie===valor).map(p=>({id:p.id, nombre:p.nombre, esperados:vivos.filter(a=>a.potreroId===p.id).length}));
+  const sin = vivos.filter(a=>!a.potreroId || !DB.potreros.some(p=>p.id===a.potreroId)).length;
+  if (sin) g.push({id:'', nombre:'Sin potrero asignado', esperados:sin});
+  return g;
+}
+const conteoDe = (valor, fecha) => DB.conteos.find(c=>c.especie===valor && c.fecha===fecha);
+function resultadoConteo(c){ const d = Number(c.contados) - Number(c.esperados);
+  return d===0 ? {cls:'ok', t:'Completo'} : d<0 ? {cls:'bad', t:`Faltan ${-d}`} : {cls:'warn', t:`Sobran ${d}`}; }
+
+V.conteo = ({esp}) => {
+  const E = ESP[esp], fecha = S.conteoFecha || hoy();
+  const grupos = gruposConteo(E.valor), previo = conteoDe(E.valor, fecha);
+  const total = grupos.reduce((s,g)=>s+g.esperados,0);
+  const hist = DB.conteos.filter(c=>c.especie===E.valor).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const ultimo = hist[0];
+  const valorPrevio = id => { const r = previo?.porPotrero?.find(x=>x.potreroId===id); return r ? r.contados : ''; };
+  let body = `<div class="seg">${['vacas','ovejas'].map(k=>`<button class="${esp===k?'on':''}" data-a="contEsp" data-p="${jp({v:k})}">${ESP[k].emo} ${ESP[k].nombre}</button>`).join('')}</div>` + statStrip([
+    {l:`${E.nombre} registradas`, v:total, ac:E.ac},
+    {l: ultimo ? `Último conteo · ${fCorta(ultimo.fecha)}` : 'Último conteo', v: ultimo ? `${ultimo.contados}/${ultimo.esperados}` : '—', ac:E.ac},
+    {l:'Potreros', v:grupos.filter(g=>g.id).length, ac:E.ac}]);
+  body += `<div class="section-title">Conteo del día <small>${previo?'Ya contado · puedes corregirlo':'Escribe cuántos contaste en cada potrero'}</small></div>
+  <div class="card pad" style="--ac:${E.ac}">
+    <div class="field" style="margin-top:0"><label>Fecha</label><input type="date" id="cont-fecha" value="${fecha}" max="${hoy()}"></div>
+    ${grupos.length ? grupos.map(g=>`<div class="cont-fila">
+        <div class="cont-nom"><b>${esc(g.nombre)}</b><span>Asignados: ${g.esperados}</span></div>
+        <div class="cont-num"><button class="iconbtn" data-a="contPaso" data-p="${jp({id:g.id,d:-1})}" aria-label="Uno menos">−</button>
+          <input type="number" inputmode="numeric" min="0" step="1" data-cont="${esc(g.id)}" data-esp="${g.esperados}" value="${valorPrevio(g.id)}" placeholder="${g.esperados}" aria-label="Contados en ${esc(g.nombre)}">
+          <button class="iconbtn" data-a="contPaso" data-p="${jp({id:g.id,d:1})}" aria-label="Uno más">+</button></div>
+        <span class="badge cont-dif" data-dif="${esc(g.id)}"></span></div>`).join('')
+      : vacio(E.emo, `Aún no hay ${E.nombre.toLowerCase()} registradas`, 'Agrega animales y potreros para poder contarlos.')}
+    ${grupos.length ? `<div class="cont-total"><span>Total contado</span><b id="cont-total">—</b><span class="badge" id="cont-res"></span></div>
+    <button class="btn out block" data-a="contTodos">✓ Están todos (llenar con los asignados)</button>
+    <div class="field"><label>Notas (opcional)</label><textarea id="cont-notas" placeholder="Ej.: la vaca Luna estaba en el potrero vecino">${esc(previo?.notas||'')}</textarea></div>
+    <button class="btn fill block" data-a="contGuardar" data-p="${jp({esp})}">${ic('check')}Guardar conteo</button>` : ''}
+  </div>`;
+  body += `<div class="section-title">Animales por potrero <small>Para actualizar la asignación</small></div>
+    <div class="list">${grupos.map(g=>`<div class="row" style="cursor:default;--ac:${E.ac}"><div class="av">🌾</div><div class="tx"><div class="t1">${esc(g.nombre)}</div><div class="t2">${g.esperados} ${g.esperados===1?'animal':'animales'}</div></div></div>`).join('')}</div>
+    <button class="btn tonal block mt" data-a="abrirMover" data-p="${jp({esp})}">🔀 Mover animales de potrero</button>`;
+  body += `<div class="section-title">Historial</div>` + (hist.length ? `<div class="list">${hist.slice(0,30).map(c=>{ const r = resultadoConteo(c);
+      return `<div class="row" style="cursor:default;--ac:${E.ac}"><div class="av">${E.emo}</div><div class="tx"><div class="t1">${fFecha(c.fecha)}</div><div class="t2">${c.contados} de ${c.esperados} · ${esc(c.quien||'')}${c.notas?' · '+esc(c.notas):''}</div></div><div class="rt"><span class="badge ${r.cls}">${r.t}</span></div></div>`; }).join('')}</div>`
+    : `<div class="muted">Todavía no hay conteos guardados.</div>`);
+  return {titulo:`Conteo de ${E.nombre.toLowerCase()}`, emo:'🔢', back:true, ac:E.ac, body, montar:()=>contMontar(esp)};
+};
+function contMontar(esp){
+  app.querySelectorAll('[data-cont]').forEach(i=>i.addEventListener('input', contTotales));
+  app.querySelector('#cont-fecha')?.addEventListener('change', e=>{ S.conteoFecha = e.target.value || hoy(); render(); });
+  contTotales();
+}
+function contTotales(){
+  let tot = 0, esp = 0, alguno = false;
+  app.querySelectorAll('[data-cont]').forEach(i=>{
+    const e = Number(i.dataset.esp), v = i.value===''? null : Math.max(0, Math.floor(Number(i.value)));
+    esp += e; if (v!==null){ tot += v; alguno = true; }
+    const b = app.querySelector(`[data-dif="${CSS.escape(i.dataset.cont)}"]`);
+    if (b){ if (v===null){ b.textContent=''; b.className='badge cont-dif'; } else { const r = resultadoConteo({contados:v, esperados:e}); b.textContent = r.t; b.className = `badge cont-dif ${r.cls}`; } }
+  });
+  const t = app.querySelector('#cont-total'), r = app.querySelector('#cont-res');
+  if (t) t.textContent = alguno ? `${tot} de ${esp}` : `— de ${esp}`;
+  if (r){ if (!alguno){ r.textContent=''; r.className='badge'; } else { const x = resultadoConteo({contados:tot, esperados:esp}); r.textContent = x.t; r.className = `badge ${x.cls}`; } }
+}
+function contGuardar(esp){
+  const E = ESP[esp], fecha = app.querySelector('#cont-fecha')?.value || hoy();
+  const filas = [...app.querySelectorAll('[data-cont]')];
+  if (filas.some(i=>i.value==='')){ snack('Falta escribir el conteo de algún potrero', true); filas.find(i=>i.value==='')?.focus(); return; }
+  const porPotrero = filas.map(i=>({potreroId:i.dataset.cont, nombre: DB.potreros.find(p=>p.id===i.dataset.cont)?.nombre || 'Sin potrero asignado', esperados:Number(i.dataset.esp), contados:Math.max(0, Math.floor(Number(i.value)))}));
+  const reg = { especie:E.valor, fecha, porPotrero, esperados:porPotrero.reduce((s,x)=>s+x.esperados,0), contados:porPotrero.reduce((s,x)=>s+x.contados,0),
+    notas: app.querySelector('#cont-notas')?.value.trim() || '', quien: DB.usuarios.find(u=>u.rol===S.rol)?.nombre || ROLES[S.rol]?.etq || '', hora:new Date().toISOString() };
+  const previo = conteoDe(E.valor, fecha);
+  if (previo) Object.assign(previo, reg, {_mod:ahora()}); else DB.conteos.push(toca({id:uid(), ...reg}));
+  guardarDB(); render();
+  const r = resultadoConteo(reg); snack(r.cls==='ok' ? `Conteo guardado · están las ${reg.contados}` : `Conteo guardado · ${r.t.toLowerCase()}`, r.cls==='bad');
+}
+
+// --- Mover animales entre potreros ---
+function abrirMover(esp){
+  const E = ESP[esp], vivos = vivosDe(E.valor).sort((a,b)=>a.codigo.localeCompare(b.codigo));
+  const pots = DB.potreros.filter(p=>p.especie===E.valor);
+  const sh = document.getElementById('sheet'); FORM = {ent:'_mover'};
+  sh.innerHTML = `<div class="grab"></div><h2>Mover ${E.nombre.toLowerCase()}</h2><div class="body">
+    <div class="field" style="margin-top:4px"><label>Mover a</label><select id="mov-dest">${pots.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('')}<option value="">Sin potrero</option></select></div>
+    <div class="hint" style="margin:0 4px 10px">Marca los animales que cambian de potrero.</div>
+    <div class="mov-lista">${vivos.map(a=>`<label class="mov-item"><input type="checkbox" value="${a.id}"><span><b>${esc(a.nombre||'Sin nombre')} · ${esc(a.codigo)}</b><small>Ahora: ${esc(nombrePotrero(a.potreroId))}</small></span></label>`).join('') || '<div class="muted">No hay animales.</div>'}</div>
+  </div><div class="foot"><button class="btn out" data-a="cerrarForm">Cancelar</button><button class="btn fill" data-a="moverAnimales">${ic('check')}Mover</button></div>`;
+  sh.classList.add('on'); document.getElementById('scrim').classList.add('on');
+}
+function moverAnimales(){
+  const sh = document.getElementById('sheet'), dest = sh.querySelector('#mov-dest').value;
+  const ids = [...sh.querySelectorAll('.mov-item input:checked')].map(i=>i.value);
+  if (!ids.length){ snack('Marca al menos un animal', true); return; }
+  ids.forEach(id=>{ const a = DB.animales.find(x=>x.id===id); if (a){ a.potreroId = dest; toca(a); } });
+  guardarDB(); cerrarForm(); render(); snack(`${ids.length} ${ids.length===1?'animal movido':'animales movidos'} a ${dest ? nombrePotrero(dest) : 'sin potrero'}`);
+}
+
+// =====================================================================
+//  GUÍA DE SALUD ANIMAL y PLAN DE MANEJO DE PONEDORAS
+//  Información general de referencia (Hy-Line, Manual Veterinario MSD,
+//  INTA, UNA Costa Rica, SENASA). Los productos y dosis los define siempre
+//  un médico veterinario; respetar los períodos de retiro.
+// =====================================================================
+const GUIA_SALUD = {
+  gallinas: [
+    {n:'Newcastle', a:'Virus', s:'Tos, estornudos, ruidos al respirar, diarrea verdosa, cuello torcido o temblores, caída fuerte de la postura y muertes.', t:'No tiene cura. Aislar el galpón, retirar aves muertas, reforzar la bioseguridad y avisar al veterinario: es enfermedad de notificación obligatoria al SENASA.', p:'Vacunas vivas en la crianza y refuerzos durante la postura.', grave:1},
+    {n:'Bronquitis infecciosa', a:'Virus (coronavirus)', s:'Estertores, tos, ojos llorosos y secreción nasal; huevos deformes, de cáscara débil o clara aguada; baja la postura.', t:'Sin tratamiento específico: buena ventilación, agua limpia y vitaminas. Antibiótico solo si el veterinario detecta una infección secundaria.', p:'Vacuna viva en la crianza y vacuna inactivada antes de la postura.'},
+    {n:'Coriza infecciosa', a:'Bacteria (Avibacterium)', s:'Cara e infraorbitarios hinchados, secreción nasal con mal olor, ojos cerrados, menos consumo y baja de postura.', t:'Antibióticos o sulfas recetados por el veterinario. Separar las enfermas: las que se recuperan quedan portadoras.', p:'Vacuna inactivada en el levante (2 dosis) y no mezclar lotes de distintas edades.'},
+    {n:'Viruela aviar', a:'Virus (lo transmiten los mosquitos)', s:'Forma seca: costras en cresta, barbillas y alrededor de los ojos. Forma húmeda: placas amarillas en boca y garganta que dificultan comer.', t:'No tiene cura. Limpiar las costras con yodo, dar alimento blando y controlar los mosquitos.', p:'Vacuna por punción en el ala y revisar 7–10 días después que "prendió".'},
+    {n:'Coccidiosis', a:'Parásito (protozoo)', s:'Diarrea con sangre o mucosa, plumas erizadas, decaimiento y alas caídas, sobre todo en pollitas.', t:'Anticoccidiales en el agua (por ejemplo amprolio o toltrazuril) según receta. Cambiar la cama húmeda.', p:'Cama seca, bebederos sin fugas, anticoccidial en el alimento de inicio o vacuna.'},
+    {n:'Gumboro (bursitis infecciosa)', a:'Virus', s:'Entre la 3.ª y 6.ª semana: diarrea acuosa, deshidratación, picado de la cloaca. Baja las defensas aunque no se note.', t:'No tiene cura: electrolitos, vitaminas y agua fresca para sostener a las aves.', p:'Vacunas en las primeras semanas según el programa del proveedor.'},
+    {n:'Marek', a:'Virus (herpesvirus)', s:'Parálisis de patas o alas (una pata hacia adelante y otra hacia atrás), pupila gris o deformada, tumores; aves jóvenes.', t:'No tiene tratamiento; retirar las aves afectadas.', p:'Vacuna el día 1 en la incubadora (confirmar con el proveedor de pollitas).'},
+    {n:'Cólera aviar', a:'Bacteria (Pasteurella)', s:'Muertes de repente, cresta morada, diarrea verde-amarillenta, articulaciones o barbillas hinchadas.', t:'Antibiótico recetado por el veterinario; retirar las muertas a diario.', p:'Control de ratas y aves silvestres; vacuna en zonas con antecedentes.'},
+    {n:'Piojos y ácaros', a:'Parásitos externos', s:'Picazón, plumas dañadas, piojos o liendres en la base de las plumas, anemia y cresta pálida (ácaro rojo, que pica de noche), baja de postura.', t:'Insecticida o acaricida aprobado para aves, en las gallinas y en el galpón (grietas, perchas y nidos); repetir según la etiqueta.', p:'Revisar 10 aves al mes, limpiar y desinfectar entre lotes.'},
+    {n:'Lombrices (parásitos internos)', a:'Parásitos internos', s:'Adelgazan aunque coman, diarrea, cresta pálida y menos huevos.', t:'Desparasitante para aves recetado; respetar el retiro en huevo indicado en la etiqueta.', p:'Desparasitar antes de la postura y periódicamente; cama limpia y seca.'},
+  ],
+  vacas: [
+    {n:'Mastitis', a:'Bacterias en la ubre', s:'Ubre caliente, hinchada o dura; leche con grumos, sangre o aguada. La subclínica no se ve: se detecta con la prueba CMT.', t:'Antibiótico intramamario o inyectable según el veterinario; ordeñar completo el cuarto afectado. Respetar el retiro de la leche.', p:'Higiene del ordeño, sellar pezones después de ordeñar, CMT mensual y buen manejo del secado.'},
+    {n:'Anaplasmosis y babesiosis (tristeza / huequera)', a:'Parásitos de la sangre (los transmite la garrapata)', s:'Fiebre, decaimiento, mucosas pálidas o amarillas, orina oscura (babesia), adelgazamiento, abortos; puede matar rápido.', t:'Urgencia veterinaria: se tratan con tetraciclinas o imidocarb, según el diagnóstico.', p:'Control planificado de garrapatas y no reutilizar agujas entre animales.', grave:1},
+    {n:'Garrapatas y tórsalo', a:'Parásitos externos', s:'Garrapatas visibles, piel irritada, pérdida de peso; el tórsalo deja bultos con un orificio en la piel.', t:'Garrapaticidas por baño, pour-on o inyectables; rotar el principio activo y respetar el retiro en leche y carne.', p:'Calendario de baños, revisión semanal y rotación de potreros.'},
+    {n:'Parásitos gastrointestinales', a:'Lombrices', s:'En terneros: diarrea, pelo erizado y opaco, panza grande y bajo crecimiento.', t:'Desparasitante según el peso real del animal; rotar familias de productos.', p:'Examen de heces (coprológico), rotar potreros y no sobrepastorear.'},
+    {n:'Rabia paralítica (derriengue)', a:'Virus (lo transmite el murciélago vampiro)', s:'Cambios de conducta, babeo, no puede tragar, debilidad en las patas traseras, se cae y muere. Se contagia a las personas.', t:'No tiene cura. NO meter la mano en la boca del animal. Avisar de inmediato al SENASA y al veterinario.', p:'Vacuna antirrábica en zonas de riesgo y reportar mordeduras de murciélago.', grave:1},
+    {n:'Pierna negra (carbón sintomático)', a:'Bacteria (clostridio)', s:'Terneros de 6 meses a 2 años: cojera, hinchazón en la pierna que cruje al tocarla, fiebre y muerte rápida.', t:'Pocas veces responde; penicilina muy temprana por el veterinario.', p:'Vacuna clostridial polivalente con su refuerzo.'},
+    {n:'Brucelosis', a:'Bacteria', s:'Abortos en el último tercio de la preñez, placenta retenida y menos fertilidad. Se contagia a las personas.', t:'No se trata: los animales positivos se manejan según el SENASA (control oficial obligatorio).', p:'Vacunar terneras según el SENASA, hacer pruebas y comprar animales de hatos libres.', grave:1},
+    {n:'Diarrea de terneros', a:'Virus, bacterias o parásitos', s:'Primeras semanas: heces aguadas, ojos hundidos, piel que no vuelve al pellizcarla, debilidad.', t:'Suero oral con electrolitos varias veces al día sin quitar la leche; veterinario si hay fiebre, sangre o no se levanta.', p:'Calostro en las primeras 6 horas, parto e instalaciones limpias.'},
+    {n:'Neumonía', a:'Virus y bacterias', s:'Tos, moco nasal, fiebre, respiración rápida y menos apetito.', t:'Antibiótico y antiinflamatorio recetados por el veterinario.', p:'Evitar estrés, hacinamiento y cambios bruscos; vacunas respiratorias.'},
+    {n:'Fiebre de leche (hipocalcemia)', a:'Falta de calcio después del parto', s:'Vaca lechera recién parida: tambalea, orejas frías, se echa con la cabeza volteada hacia el flanco.', t:'Urgencia: calcio intravenoso aplicado por el veterinario.', p:'Dieta de preparto adecuada en las últimas semanas de preñez.'},
+    {n:'Gabarro (pododermatitis)', a:'Bacterias en la pezuña', s:'Cojera, hinchazón y mal olor entre las pezuñas.', t:'Limpiar, recortar y tratar con antibiótico local o inyectable según el veterinario.', p:'Corrales secos, caminos sin piedras y pediluvios.'},
+  ],
+  ovejas: [
+    {n:'Hemoncosis (parásito de la sangre en el estómago)', a:'Parásito (Haemonchus contortus)', s:'Anemia: mucosa del ojo pálida (método FAMACHA), "papada" o hinchazón bajo la mandíbula, debilidad y muertes en época lluviosa.', t:'Desparasitar solo a los animales que lo necesiten según FAMACHA, con un producto que funcione en la finca (hay mucha resistencia).', p:'Rotación de potreros, no sobrepastorear, revisar FAMACHA cada 2–3 semanas en lluvias.', grave:1},
+    {n:'Pietín (podredumbre de la pezuña)', a:'Bacterias', s:'Cojera, se arrodillan para comer, mal olor y tejido dañado entre las pezuñas.', t:'Recortar la pezuña, pediluvio (por ejemplo sulfato de zinc) y antibiótico en casos graves; separar a las cojas.', p:'Pediluvios periódicos, pezuñas recortadas y cuarentena de animales nuevos.'},
+    {n:'Enterotoxemia (riñón pulposo)', a:'Bacteria (clostridio)', s:'Muerte súbita de corderos bien comidos, convulsiones o diarrea.', t:'Casi siempre se llega tarde; el veterinario puede intentar antitoxina.', p:'Vacuna clostridial a ovejas y corderos, y cambios de alimento graduales.'},
+    {n:'Neumonía', a:'Virus y bacterias', s:'Tos, moco, fiebre y respiración agitada, sobre todo en corderos.', t:'Antibiótico recetado por el veterinario.', p:'Corrales ventilados y secos, evitar hacinamiento.'},
+    {n:'Mastitis', a:'Bacterias en la ubre', s:'Ubre dura, caliente o fría y morada; el cordero no crece.', t:'Antibiótico según el veterinario; los casos graves pueden perder la ubre.', p:'Higiene, revisar ubres al destete y descartar ovejas con ubres dañadas.'},
+    {n:'Linfadenitis caseosa', a:'Bacteria (Corynebacterium)', s:'Abscesos con pus espeso en ganglios del cuello, hombro o flanco.', t:'Aislar al animal; el veterinario abre y drena el absceso. Desinfectar todo lo que tocó el pus.', p:'Desinfectar herramientas y no comprar animales con abscesos.'},
+    {n:'Ectima contagioso (boquera)', a:'Virus', s:'Costras en labios y nariz de corderos que no pueden mamar bien. Se contagia a las personas.', t:'Se cura solo en 3–4 semanas: limpiar con antiséptico y usar guantes.', p:'Vacuna en rebaños con el problema.'},
+    {n:'Miasis (gusanera)', a:'Larvas de mosca', s:'Heridas, ombligos o la cola con larvas y mal olor.', t:'Limpiar, retirar las larvas y aplicar larvicida y cicatrizante.', p:'Curar ombligos al nacer y toda herida de inmediato.'},
+    {n:'Toxemia de preñez', a:'Problema metabólico', s:'Oveja al final de la preñez que se aparta, no come, se ve ciega o tiembla.', t:'Urgencia veterinaria (energía rápida como propilenglicol o glucosa).', p:'Buena alimentación en el último mes de gestación, sobre todo con mellizos.'},
+    {n:'Anaplasmosis y babesiosis', a:'Parásitos de la sangre (garrapata)', s:'Fiebre, anemia, debilidad y orina oscura. Ya se reportaron en ovejas de Costa Rica.', t:'Tratamiento veterinario como en el ganado.', p:'Control de garrapatas y agujas desechables.'},
+  ],
+};
+const FUENTES_SALUD = [
+  ['Guías de manejo y vacunación de ponedoras — Hy-Line', 'https://www.hyline.com/'],
+  ['Manual Veterinario MSD (aves, rumiantes y ovejas)', 'https://www.msdvetmanual.com/es'],
+  ['Guía de enfermedades de aves de corral — INTA', 'https://produccion-animal.com.ar/produccion_aves/enfermedades_aves/90-enfermedades.pdf'],
+  ['Protocolo de manejo sanitario de hato bovino — UNA Costa Rica', 'https://repositorio.una.ac.cr/'],
+  ['Servicio Nacional de Salud Animal (SENASA)', 'https://www.senasa.go.cr/'],
+];
+
+V.guiaSalud = () => {
+  const esp = S.guiaEsp || 'gallinas';
+  const lista = GUIA_SALUD[esp];
+  const body = `<div class="seg">${Object.keys(GUIA_SALUD).map(k=>`<button class="${esp===k?'on':''}" data-a="guiaEsp" data-p="${jp({v:k})}">${ESP[k].emo} ${ESP[k].nombre}</button>`).join('')}</div>
+    <div class="aviso-vet">🩺 Información general de referencia. El diagnóstico, el producto y la dosis los define siempre un médico veterinario. Respeta los períodos de retiro en leche, carne y huevos.</div>
+    <div class="search">${ic('search')}<input id="guia-q" type="search" placeholder="Buscar por enfermedad o síntoma…" autocomplete="off"></div>
+    <div class="guia-lista" style="--ac:${ESP[esp].ac}">${lista.map((e,i)=>`<details class="guia-item anim-in" data-txt="${esc((e.n+' '+e.a+' '+e.s+' '+e.t).toLowerCase())}">
+      <summary><span class="g-n">${esc(e.n)}${e.grave?' <span class="badge bad">Atención urgente</span>':''}</span><span class="g-a">${esc(e.a)}</span></summary>
+      <div class="g-cuerpo"><div><b>Síntomas</b><p>${esc(e.s)}</p></div><div><b>Tratamiento</b><p>${esc(e.t)}</p></div><div><b>Prevención</b><p>${esc(e.p)}</p></div>
+      <button class="btn out" data-a="guiaANotas" data-p="${jp({esp,i})}">${ic('plus')}Guardar en mis notas de enfermedades</button></div></details>`).join('')}</div>
+    <div class="vacio-guia" hidden>${vacio('🔍','Sin resultados','Prueba con otra palabra o síntoma.')}</div>
+    ${esp==='gallinas' ? `<button class="btn tonal block mt" data-a="go" data-p="${jp({v:'planPonedoras'})}">📅 Ver el plan de manejo de ponedoras (semana a semana)</button>` : ''}
+    <div class="section-title">Fuentes</div><div class="fuentes">${FUENTES_SALUD.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`;
+  return {titulo:'Guía de salud animal', emo:'🩺', back:true, body, montar:()=>{
+    const q = document.getElementById('guia-q'); if (!q) return;
+    q.addEventListener('input', ()=>{ const t = q.value.trim().toLowerCase(); let n = 0;
+      app.querySelectorAll('.guia-item').forEach(d=>{ const ok = !t || d.dataset.txt.includes(t); d.hidden = !ok; if (ok) n++; if (t && ok) d.open = true; });
+      app.querySelector('.vacio-guia').hidden = n>0; });
+  }};
+};
+
+// ---------------- Plan de manejo de ponedoras ----------------
+const ETAPAS_PONEDORA = [
+  {d:1,  h:6,   n:'Cría', alimento:'Iniciador de pollitas a libre consumo', meta:'Que coman y tomen agua desde la primera hora; lote parejo (uniforme).'},
+  {d:7,  h:15,  n:'Levante o desarrollo', alimento:'Crecimiento y luego desarrollo (menos proteína, más fibra)', meta:'Llegar al peso de la tabla de la línea genética; pesar el 10 % del lote cada semana.'},
+  {d:16, h:18,  n:'Prepostura', alimento:'Prepostura con calcio grueso, 10–14 días, hasta el primer huevo', meta:'Preparar el cuerpo para formar cáscaras.'},
+  {d:19, h:30,  n:'Inicio de postura y pico', alimento:'Ponedora de arranque o pico (más proteína y calcio)', meta:'50 % de postura cerca de la semana 20–21 y pico de 90–95 % entre las semanas 25 y 30.'},
+  {d:31, h:60,  n:'Postura media', alimento:'Ponedora fase 1 y luego fase 2, según la producción', meta:'Mantener la producción alta y la cáscara fuerte.'},
+  {d:61, h:80,  n:'Postura tardía', alimento:'Ponedora fase 3: menos proteína, calcio grueso por la tarde', meta:'La producción baja poco a poco; vigilar la cáscara y el costo por cartón.'},
+  {d:81, h:999, n:'Descarte', alimento:'—', meta:'Vender el lote y preparar el galpón para el reemplazo.'},
+];
+const HITOS_PONEDORA = [
+  {d:1,  h:1,  c:'vacuna',   t:'Marek: se aplica en la incubadora el día 1 (confirma con el proveedor si las pollitas ya vienen vacunadas).'},
+  {d:1,  h:1,  c:'manejo',   t:'Recepción: criadora a 32–35 °C, agua con electrolitos, alimento a la vista y luz casi continua los primeros días.'},
+  {d:2,  h:2,  c:'vacuna',   t:'Newcastle + Bronquitis infecciosa (vacuna viva en gota al ojo o en el agua), días 7–10.'},
+  {d:2,  h:2,  c:'manejo',   t:'Despique (corte de pico) entre los días 7 y 10, si no viene hecho con infrarrojo.'},
+  {d:3,  h:3,  c:'vacuna',   t:'Gumboro en el agua de bebida, días 14–18.'},
+  {d:4,  h:5,  c:'vacuna',   t:'Gumboro (refuerzo, días 21–28) y Newcastle + Bronquitis (refuerzo).'},
+  {d:7,  h:8,  c:'alimento', t:'Cambiar de iniciador a crecimiento cuando el lote esté en el peso meta.'},
+  {d:7,  h:8,  c:'vacuna',   t:'Newcastle + Bronquitis, refuerzo en el agua o por aspersión.'},
+  {d:9,  h:10, c:'vacuna',   t:'Viruela aviar (punción en la membrana del ala). Revisar el "prendimiento" 7–10 días después.'},
+  {d:10, h:12, c:'vacuna',   t:'Encefalomielitis aviar (en el agua o en el ala, según la vacuna).'},
+  {d:10, h:12, c:'vacuna',   t:'Coriza infecciosa, 1.ª dosis inactivada (si hay coriza en la zona).'},
+  {d:12, h:12, c:'manejo',   t:'Desparasitar el lote antes del traslado (producto para aves, con receta).'},
+  {d:14, h:16, c:'vacuna',   t:'Newcastle + Bronquitis viva y vacuna inactivada oleosa (Newcastle, Bronquitis, síndrome de baja de postura y 2.ª dosis de Coriza) antes de la postura.'},
+  {d:15, h:16, c:'manejo',   t:'Trasladar a la galera de postura antes de que empiecen a poner; nidos listos.'},
+  {d:16, h:17, c:'alimento', t:'Prepostura con calcio grueso (10–14 días).'},
+  {d:17, h:18, c:'manejo',   t:'Estímulo de luz: subir 30–60 minutos por semana hasta 16 horas de luz, solo si el lote tiene buen peso.'},
+  {d:18, h:19, c:'alimento', t:'Ponedora de arranque cuando aparezcan los primeros huevos (2–5 % de postura).'},
+  {d:20, h:21, c:'meta',     t:'El lote debería llegar a 50 % de postura.'},
+  {d:25, h:30, c:'meta',     t:'Pico de producción: 90–95 %. Cuidar que no baje el consumo de alimento ni de agua.'},
+  {d:20, h:80, c:'vacuna',   t:'Refuerzos de Newcastle cada 8–12 semanas durante la postura, según el riesgo de la zona y el veterinario.', rep:1},
+  {d:42, h:45, c:'alimento', t:'Pasar a ponedora fase 2 cuando la producción se estabilice.'},
+  {d:46, h:60, c:'manejo',   t:'Dar parte del calcio grueso por la tarde para mejorar la cáscara.', rep:1},
+  {d:61, h:62, c:'alimento', t:'Ponedora fase 3: menos proteína, mantener el calcio.'},
+  {d:60, h:72, c:'descarte', t:'Si la producción baja de 70 % y no se recupera, empezar el plan de descarte: cotizar la venta de las gallinas y pedir las pollitas de reemplazo (necesitan unas 18–20 semanas para empezar a poner).'},
+  {d:72, h:80, c:'descarte', t:'Edad usual de descarte: semanas 72–80. Las líneas modernas pueden durar más si la producción y la cáscara se mantienen.'},
+];
+const SENALES_DESCARTE = [
+  ['Cresta y barbillas', 'Pequeñas, pálidas, secas o con caspa blanca. En la ponedora son rojas, grandes y calientes.'],
+  ['Cloaca', 'Pequeña, redonda, seca y amarillenta. En la ponedora es grande, ovalada, húmeda y pálida.'],
+  ['Huesos de la pelvis', 'Juntos y duros: caben 1–2 dedos. En la ponedora están separados y flexibles (3 dedos o más, unos 5–6 cm).'],
+  ['Abdomen', 'Pequeño, duro y con grasa. En la ponedora es amplio, suave y flexible.'],
+  ['Color amarillo de pico y patas', 'Vuelve el amarillo intenso. Al poner, el pigmento se pierde en este orden: cloaca, anillo del ojo, orejilla, pico y patas.'],
+  ['Plumaje', 'Con la edad se ve opaco, desteñido o con plumas blanquecinas; también aparece la muda (pierde plumas y deja de poner por semanas). El color claro también puede deberse a falta de proteína o minerales, así que úsalo junto con las otras señales.'],
+  ['Huevos y conducta', 'Huevos más grandes, deformes o de cáscara delgada; ave poco activa, con los ojos sin brillo.'],
+];
+const ICO_HITO = {vacuna:'💉', alimento:'🌾', manejo:'🛠️', meta:'🎯', descarte:'📉'};
+function semanaLote(g){ const n = g.nacimiento; if (!n) return null;   // la fecha de ingreso no sirve: las pollitas pueden llegar con semanas de edad
+  return Math.floor(diasEntre(n, hoy())/7) + 1; }
+const etapaDe = s => ETAPAS_PONEDORA.find(e=>s>=e.d && s<=e.h) || ETAPAS_PONEDORA[ETAPAS_PONEDORA.length-1];
+const hitosSemana = s => HITOS_PONEDORA.filter(x=>s>=x.d && s<=x.h);
+function posturaReciente(g, dias=7){ let t=0; for (let i=0;i<dias;i++) t += C.huevosDia(sumarDias(hoy(),-i), g.id); return g.aves ? t*100/(dias*g.aves) : 0; }
+
+V.planPonedoras = () => {
+  const lotes = DB.galpones.map(g=>({g, s:semanaLote(g)})).filter(x=>x.s);
+  let body = `<div class="aviso-vet">📋 Plan general de referencia para ponedoras comerciales (huevo café o blanco). Ajusta fechas y vacunas con tu veterinario y con la guía de tu línea genética (Hy-Line, Lohmann, Isa…).</div>`;
+  if (lotes.length) body += `<div class="section-title">Tus lotes hoy</div><div class="lotes">${lotes.map(({g,s})=>{ const e = etapaDe(s), p = posturaReciente(g);
+      return `<button class="lote" data-a="go" data-p="${jp({v:'detalle',p:{ent:'galpones',id:g.id}})}"><b>${esc(g.nombre)}</b><span class="sem">Semana ${s}</span><span class="badge info">${esc(e.n)}</span>${s>=19?`<small>Postura 7 días: ${p.toFixed(0)} %</small>`:''}</button>`; }).join('')}</div>`;
+  body += `<div class="section-title">Semana a semana</div><div class="plan">${ETAPAS_PONEDORA.map(e=>{
+      const hs = HITOS_PONEDORA.filter(x=>x.d>=e.d && x.d<=e.h);
+      const aqui = lotes.filter(({s})=>s>=e.d && s<=e.h).map(({g})=>g.nombre);
+      return `<div class="etapa ${aqui.length?'activa':''}"><div class="et-cab"><span class="et-sem">${e.h>=999?`Sem. ${e.d}+`:`Sem. ${e.d}–${e.h}`}</span><b>${esc(e.n)}</b>${aqui.length?`<span class="badge hot">Aquí: ${esc(aqui.join(', '))}</span>`:''}</div>
+        <div class="et-al">🌾 <b>Alimento:</b> ${esc(e.alimento)}</div><div class="et-meta">🎯 ${esc(e.meta)}</div>
+        ${hs.length?`<ul class="hitos">${hs.map(x=>`<li><span>${ICO_HITO[x.c]}</span><span><b>Sem. ${x.d===x.h?x.d:`${x.d}–${x.h}`}${x.rep?' (repetir)':''}:</b> ${esc(x.t)}</span></li>`).join('')}</ul>`:''}</div>`; }).join('')}</div>`;
+  body += `<div class="section-title">¿Cómo reconocer una gallina vieja o que ya no pone?</div><div class="card pad senales">${SENALES_DESCARTE.map(([t,d])=>`<div><b>${esc(t)}</b><p>${esc(d)}</p></div>`).join('')}
+    <div class="hint" style="margin-top:6px">Revisar estas señales una por una ayuda a sacar del lote las gallinas que comen pero no ponen, antes del descarte total.</div></div>`;
+  body += `<div class="section-title">Fuentes</div><div class="fuentes">${FUENTES_SALUD.slice(0,3).map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join('')}</div>`;
+  return {titulo:'Plan de ponedoras', emo:'📅', back:true, body};
+};
+
+// Avisos del plan para Inicio y para la ficha del galpón
+function avisosPlan(){
+  const out = [];
+  DB.galpones.forEach(g=>{
+    const s = semanaLote(g); if (!s) return;
+    hitosSemana(s).filter(x=>!x.rep && (x.c==='vacuna' || x.c==='alimento' || x.c==='descarte')).forEach(x=>{
+      out.push({cls: x.c==='descarte'?'warn':'info', i:ICO_HITO[x.c], t:`${g.nombre} · semana ${s}`, d:x.t, go:{v:'detalle',p:{ent:'galpones',id:g.id}}});
+    });
+    if (s >= 40){ const p = posturaReciente(g); if (p>0 && p<70) out.push({cls:'warn', i:'📉', t:`${g.nombre}: postura de ${p.toFixed(0)} % en 7 días`, d:'Por debajo de 70 %: revisar salud y alimento, y si no mejora, empezar el plan de descarte.', go:{v:'planPonedoras'}}); }
+  });
+  return out;
+}
+
 // ======================= RENDER =======================
 const app = document.getElementById('app');
 // Escena ilustrada (colinas, sol y un detalle por especie)
@@ -1944,7 +2272,9 @@ function contar(raiz){
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   raiz.querySelectorAll('.stat .v, .hubcard .big b, .tile .cnt').forEach(el=>{
     const m = el.textContent.match(/^([^\d-]*)(-?[\d\s  .,]*\d)(.*)$/); if (!m) return;
-    const crudo = m[2].replace(/[\s  ]/g,''); const dec = (crudo.split(',')[1]||'').length;
+    let crudo = m[2].replace(/[\s  ]/g,'');
+    if (!crudo.includes(',') && /\.\d{1,2}$/.test(crudo)) crudo = crudo.replace('.', ',');   // "88.1" es decimal, no miles
+    const dec = (crudo.split(',')[1]||'').length;
     const fin = parseFloat(crudo.replace(/\./g,'').replace(',','.')); if (isNaN(fin) || Math.abs(fin) < 2) return;
     const t0 = performance.now(), dur = 900;
     const paso = ahora => { const k = Math.min(1,(ahora-t0)/dur), e = 1-Math.pow(1-k,3);
@@ -2172,6 +2502,16 @@ const A = {
   opDialogo:({i})=>{ const o=OPS[i]; cerrarDialogo(); o?.fn?.(); },
   abrirFactura:({id})=>abrirFactura(id),
   etqImprimir:()=>etqImprimir(),
+  contEsp:({v})=>{ const c = actual(); if (c.p) c.p.esp = v; render(true); },
+  contPaso:({id,d})=>{ const i = app.querySelector(`[data-cont="${CSS.escape(id)}"]`); if (!i) return; const base = i.value===''? Number(i.dataset.esp) : Number(i.value); i.value = Math.max(0, base + d); contTotales(); },
+  contTodos:()=>{ app.querySelectorAll('[data-cont]').forEach(i=>{ i.value = i.dataset.esp; }); contTotales(); },
+  contGuardar:({esp})=>contGuardar(esp),
+  abrirMover:({esp})=>abrirMover(esp),
+  moverAnimales:()=>moverAnimales(),
+  guiaEsp:({v})=>{ S.guiaEsp = v; render(); },
+  guiaANotas:({esp,i})=>{ const e = GUIA_SALUD[esp][i], valor = ESP[esp].valor;
+    if (DB.enfermedades.some(x=>x.especie===valor && x.nombre===e.n)){ snack('Ya está en tus notas de enfermedades'); return; }
+    DB.enfermedades.push(toca({id:uid(), especie:valor, nombre:e.n, sintomas:e.s, tratamiento:`${e.t} Prevención: ${e.p}`, fecha:hoy()})); guardarDB(); snack(`Guardada en las notas de ${ESP[esp].nombre}`); },
   etqArchivo:({t})=>etqArchivo(t),
   etqHoy:()=>{ const F=etqFechas(); F.empaque=hoy(); F.vence=sumarDias(F.empaque, Number(etqCfg().vida)||15); F.manual=false;
     app.querySelector('[data-etqf=empaque]').value=F.empaque; app.querySelector('[data-etqf=vence]').value=F.vence; etqDibujarPrevia(); snack('Fechas de hoy'); },
