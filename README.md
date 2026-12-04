@@ -108,6 +108,10 @@ En **Más → Gestión → Gestión de trabajadores** cada trabajador tiene su p
 - **Comprobante**: del mes completo o de un pago (botón 🧾), con el detalle, las notas, líneas de firma y «Hecho por RF». Se envía por WhatsApp como imagen o PDF, igual que las facturas.
 - Lo ven los roles con permiso de **Reportes** (Administrador, Gerente y Contador).
 
+## Íconos
+
+La interfaz usa íconos **Phosphor (estilo duotone, licencia MIT, phosphoricons.com)** incrustados en la app, así funcionan sin internet y se ven igual en todos los teléfonos. La gallina y la oveja se dibujaron a mano en el mismo estilo porque Phosphor no las trae. Los íconos toman el color de cada especie y del tema claro u oscuro.
+
 ## Actualizar la app
 Sube el nuevo `index.html` y cambia `VERSION` en `sw.js`
 (por ejemplo `pecuaria-v2`). Así los teléfonos descargan la versión nueva.
