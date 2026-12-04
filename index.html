@@ -505,6 +505,27 @@ html[data-theme="dark"] .alert .ai{background:rgba(0,0,0,.2)}
 .pl-h{display:block;margin-top:12px;font-family:var(--f-display)}
 .senales{display:flex;flex-direction:column;gap:12px}
 .senales b{font-family:var(--f-display)}.senales p{margin:2px 0 0;line-height:1.5;color:var(--muted)}
+/* Trabajadores */
+.trab-mes{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 0 12px}
+.trab-mes b{font-family:var(--f-display);font-size:20px}
+.trab-mes .iconbtn{font-size:26px;font-weight:700;background:var(--surface2)}.trab-mes .iconbtn:disabled{opacity:.35;cursor:default}
+.trab-saldo{display:flex;flex-direction:column;gap:2px;padding:4px 0 14px;margin-bottom:6px;border-bottom:1px solid var(--outline)}
+.trab-saldo span{color:var(--muted);font-size:13px}
+.trab-saldo b{font-family:var(--f-display);font-size:34px;line-height:1.1}
+.trab-saldo em{font-style:normal;font-weight:700;font-size:14px}
+.trab-saldo.warn em,.trab-saldo.warn b{color:var(--warn)}.trab-saldo.info em,.trab-saldo.info b{color:var(--primary)}.trab-saldo.ok em{color:var(--ok)}
+.trab-l{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:15px}
+.trab-l small{display:block;color:var(--muted);font-size:12px}
+.trab-l.mas b,.trab-mas{color:var(--ok)}.trab-l.menos b,.trab-menos{color:var(--danger)}
+.trab-acciones{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.trab-acciones .btn{padding-left:6px;padding-right:6px;justify-content:center}
+.trab-mov .t2{white-space:normal;overflow:visible}
+.trab-mov .rt{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.trab-btns{display:flex;gap:2px}.trab-btns .iconbtn{width:34px;height:34px;font-size:16px}
+.trab-datos>div:not(.btnrow){display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--outline)}
+.trab-datos span{color:var(--muted)}.trab-datos b{text-align:right}
+.trab-vivo{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:-4px 0 12px;padding:12px 14px;border-radius:14px;background:var(--primary-soft);color:var(--primary)}
+.trab-vivo b{font-family:var(--f-display);font-size:22px}
 </style>
 
 </head>
@@ -644,7 +665,7 @@ const IDB = (() => {
 
 const ahora = () => Date.now();
 const toca = r => { if (r) r._mod = ahora(); return r; };   // marca un registro como cambiado
-const COLECCIONES = ['galpones','huevos','perdidas','potreros','animales','tratamientos','enfermedades','stock','compradores','pedidos','gastos','usuarios','ajustes','conteos'];
+const COLECCIONES = ['galpones','huevos','perdidas','potreros','animales','tratamientos','enfermedades','stock','compradores','pedidos','gastos','usuarios','ajustes','conteos','trabajadores','movTrab'];
 function vacia(){ const o = {_borrados:{}}; COLECCIONES.forEach(c=>o[c]=[]); return o; }
 function normalizar(d){ d = d || {}; COLECCIONES.forEach(c=>{ if(!Array.isArray(d[c])) d[c]=[]; }); if(!d._borrados) d._borrados={}; return typeof migrarEstados==='function' ? migrarEstados(d) : d; }
 
@@ -1231,7 +1252,25 @@ function semilla(){
     for (let d=3; d>=1; d--){ const por = pots.map(([pid,n])=>({potreroId:pid, nombre:potreros.find(p=>p.id===pid).nombre, esperados:n, contados: d===2 && pid==='p1' ? n-1 : n}));
       conteos.push({id:uid(), especie:esp, fecha:sumarDias(H,-d), porPotrero:por, esperados:por.reduce((s,x)=>s+x.esperados,0), contados:por.reduce((s,x)=>s+x.contados,0), notas: d===2 && esp==='Vaca' ? 'Una vaca apareció al día siguiente en el potrero vecino' : '', quien:'José Vargas'}); }
   });
-  return {galpones, huevos, perdidas, potreros, animales, tratamientos, enfermedades, stock, compradores, pedidos, gastos, usuarios, ajustes, conteos};
+  // Trabajadores: horas del mes pasado y de este mes, pagos, botas y un adelanto
+  const mAct = H.slice(0,7), dHoy = Number(H.slice(8));
+  const mAnt = (()=>{ const [y,m]=mAct.split('-').map(Number); const d=new Date(y,m-2,1); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; })();
+  const fA = d => `${mAnt}-${pad2(d)}`, fC = d => `${mAct}-${pad2(Math.min(d, dHoy))}`;
+  const trabajadores = [
+    {id:'t1', nombre:'Juan Mora', telefono:'88881234', puesto:'Peón de campo', tarifa:1250, activo:'Sí', notas:''},
+    {id:'t2', nombre:'Manfred Solís', telefono:'87776543', puesto:'Galpones y ordeño', tarifa:1300, activo:'Sí', notas:''},
+  ];
+  const movTrab = []; const mv = (o) => movTrab.push({id:uid(), creado:o.fecha+'T12:00:00', nota:'', ...o, monto: o.tipo==='trabajo' ? o.horas*o.tarifa : o.monto});
+  [3,5,10,12,17,19,24,26].forEach(d=>mv({trabajadorId:'t1', tipo:'trabajo', fecha:fA(d), horas:5, tarifa:1250, nota: d===10 ? 'Chapia del potrero La Quebrada' : ''}));
+  mv({trabajadorId:'t1', tipo:'pago', fecha:fA(15), monto:20000, metodo:'Efectivo', nota:'Quincena'});
+  mv({trabajadorId:'t1', tipo:'pago', fecha:fA(28), monto:25000, metodo:'SINPE Móvil', nota:'Quedan ₡5.000 para el próximo pago'});
+  mv({trabajadorId:'t1', tipo:'trabajo', fecha:fC(1), horas:6, tarifa:1250, nota:'Reparación de cercas'});
+  mv({trabajadorId:'t1', tipo:'descuento', fecha:fC(2), concepto:'Botas nuevas', monto:8000, nota:'Se las compró la finca; se rebajan del pago'});
+  [4,11,18,25].forEach(d=>mv({trabajadorId:'t2', tipo:'trabajo', fecha:fA(d), horas:8, tarifa:1300}));
+  mv({trabajadorId:'t2', tipo:'pago', fecha:fA(20), monto:30000, metodo:'Efectivo'});
+  mv({trabajadorId:'t2', tipo:'pago', fecha:fA(28), monto:20000, metodo:'Efectivo', nota:'Adelanto que pidió para gastos de la casa'});
+  mv({trabajadorId:'t2', tipo:'trabajo', fecha:fC(1), horas:4, tarifa:1300, nota:'Limpieza de galpones'});
+  return {galpones, huevos, perdidas, potreros, animales, tratamientos, enfermedades, stock, compradores, pedidos, gastos, usuarios, ajustes, conteos, trabajadores, movTrab};
 }
 
 // ---------------- Cálculos (Calculos.kt) ----------------
@@ -1341,7 +1380,7 @@ const ENT = {
     campos:()=>[{k:'nombre',l:'Nombre',req:1},{k:'email',l:'Correo',t:'email',req:1},{k:'rol',l:'Rol',t:'select',op:Object.entries(ROLES).map(([k,r])=>[k,r.etq])},{k:'activo',l:'Activo',t:'select',op:['Sí','No']}],
     item:u=>({av:esc(u.nombre[0]), t1:u.nombre, t2:u.email, rt:`<span class="badge ${u.activo==='Sí'?'ok':'bad'}">${ROLES[u.rol]?.etq||u.rol}</span>`}) },
 };
-const COL = k => DB[k]; // nombre de colección = clave
+const COL = k => DB[ENT[k]?.col || k]; // colección = clave (o ENT.col si varias pantallas comparten colección)
 
 // ---------------- Estado de navegación ----------------
 const S = {rol:null, tab:'inicio', pila:[], q:'', chip:'', ventas:'pedidos', periodo:'semana', grafica:'huevos'};
@@ -1419,6 +1458,7 @@ function alertas(){
       out.push({cls:'bad', i:'🔢', t:`Faltan ${c.esperados-c.contados} ${ESP[k].nombre.toLowerCase()} en el conteo de hoy`, d:`Se contaron ${c.contados} de ${c.esperados}${c.notas?' · '+c.notas:''}`, go:{v:'conteo',p:{esp:k}}}); });
   }
   if (puede('AVICOLA')) out.push(...avisosPlan());
+  out.push(...avisosTrabajadores());
   if (puede('STOCK')){
     DB.stock.filter(s=>Number(s.cantidad)<=Number(s.minimo)).forEach(s=>{
       out.push({cls:'warn', i:'📦', t:`Stock bajo: ${s.producto}`, d:`Quedan ${num(s.cantidad)} ${s.unidad} (${ESP[espDeValor(s.area)]?.nombre||s.area})`, go:{v:'lista',p:{ent:'stock',esp:espDeValor(s.area)}}}); });
@@ -1721,6 +1761,7 @@ V.mas = () => {
   if (puede('AVICOLA')) body += item('📅','Plan de manejo de ponedoras','De la pollita al descarte, semana a semana','go',{v:'planPonedoras'});
   if (puede('AVICOLA')||puede('PEDIDOS')) body += item('🏷️','Etiquetas para huevos','Diseña e imprime las etiquetas de los cartones','go',{v:'etiquetas'});
   if (puede('PEDIDOS')) body += item('🧾','Perfil de facturación','Datos del negocio que salen en las facturas','editarEmpresa');
+  if (puede('REPORTES')) body += item('👷','Gestión de trabajadores','Horas, pagos, descuentos y saldo de cada trabajador','go',{v:'trabajadores'});
   if (puede('REPORTES')) body += item('💸','Gastos','Registro de egresos','go',{v:'lista',p:{ent:'gastos'}});
   if (puede('USUARIOS')) body += item('👥','Usuarios y roles','Accesos de tu equipo','go',{v:'lista',p:{ent:'usuarios'}});
   body += `</div><div class="section-title">Datos y sincronización</div>${tarjetaGH()}<div>`;
@@ -2109,6 +2150,18 @@ const GUIA_SALUD = {
     {n:'Cólera aviar', a:'Bacteria (Pasteurella)', s:'Muertes de repente, cresta morada, diarrea verde-amarillenta, articulaciones o barbillas hinchadas.', t:'Antibiótico recetado por el veterinario; retirar las muertas a diario.', p:'Control de ratas y aves silvestres; vacuna en zonas con antecedentes.'},
     {n:'Piojos y ácaros', a:'Parásitos externos', s:'Picazón, plumas dañadas, piojos o liendres en la base de las plumas, anemia y cresta pálida (ácaro rojo, que pica de noche), baja de postura.', t:'Insecticida o acaricida aprobado para aves, en las gallinas y en el galpón (grietas, perchas y nidos); repetir según la etiqueta.', p:'Revisar 10 aves al mes, limpiar y desinfectar entre lotes.'},
     {n:'Lombrices (parásitos internos)', a:'Parásitos internos', s:'Adelgazan aunque coman, diarrea, cresta pálida y menos huevos.', t:'Desparasitante para aves recetado; respetar el retiro en huevo indicado en la etiqueta.', p:'Desparasitar antes de la postura y periódicamente; cama limpia y seca.'},
+    {n:'Laringotraqueítis infecciosa', a:'Virus (herpesvirus)', s:'Tos fuerte, cuello estirado para respirar, secreción nasal, ojos llorosos y a veces moco con sangre en las paredes y bebederos; baja la postura. Las ponedoras de huevo marrón suelen ser más sensibles.', t:'No tiene cura. Aislar, buena ventilación y vitaminas; el veterinario decide si conviene vacunar el resto del lote en el brote.', p:'Vacuna viva solo donde el veterinario la recomiende (puede quedar circulando en la granja). No mezclar aves de distinto origen.', grave:1},
+    {n:'Micoplasmosis (enfermedad respiratoria crónica)', a:'Bacteria (Mycoplasma gallisepticum / synoviae)', s:'Estornudos, ruidos al respirar, cara y ojos hinchados, articulaciones o patas inflamadas, cojeras y postura que no llega al pico. Avanza despacio y empeora con estrés o polvo.', t:'Antibióticos recetados por el veterinario; las aves quedan portadoras.', p:'Comprar pollitas de granjas libres de micoplasma, ventilación, poco amoníaco y no mezclar lotes.'},
+    {n:'Salmonelosis (pulorosis, tifoidea aviar)', a:'Bacteria (Salmonella)', s:'Decaimiento, plumas erizadas, diarrea blanca o verdosa amarillenta, cresta pálida, muertes; en pollitas, diarrea blanca que pega las plumas de la cloaca.', t:'Antibióticos solo con receta y análisis de laboratorio. Eliminar portadoras. Algunas salmonelas pasan a las personas por el huevo: extremar la higiene.', p:'Pollitas de origen certificado, control de ratas, agua limpia, limpieza y desinfección entre lotes y vacunación donde se use.', grave:1},
+    {n:'Colibacilosis', a:'Bacteria (E. coli)', s:'Decaimiento, diarrea, problemas respiratorios, inflamación del oviducto o del peritoneo (gallina con postura de pingüino) y muertes repentinas.', t:'Antibiótico según antibiograma del laboratorio, recetado por el veterinario.', p:'Agua potable clorada, cama seca, buena ventilación y control de otras enfermedades respiratorias que le abren la puerta.'},
+    {n:'Influenza aviar', a:'Virus', s:'Muerte súbita de muchas aves, cresta y barbillas moradas o hinchadas, cara hinchada, hemorragias en patas, problemas respiratorios y caída brusca de la postura.', t:'No tiene tratamiento. Es de notificación obligatoria: no mover aves ni huevos y llamar de inmediato al SENASA.', p:'Bioseguridad: evitar contacto con aves silvestres y patos, mallas en el galpón, control de visitas, calzado y vehículos.', grave:1},
+    {n:'Síndrome de baja de postura (EDS)', a:'Virus (adenovirus)', s:'Gallinas que se ven sanas pero ponen huevos sin cáscara, de cáscara fina o rugosa y pálidos; la postura baja de golpe.', t:'No hay tratamiento; la postura se recupera en varias semanas.', p:'Vacuna inactivada antes del inicio de la postura y evitar el contacto con patos y gansos.'},
+    {n:'Hígado graso (síndrome de hígado graso hemorrágico)', a:'Problema de manejo y alimentación', s:'Gallinas pesadas con cresta pálida, baja de postura y muertes repentinas por sangrado del hígado, sobre todo con calor.', t:'Revisar con el veterinario la dieta (energía, colina, vitaminas) y el peso del lote.', p:'Controlar el peso semana a semana, no dar maíz o granos de más y evitar el estrés por calor.'},
+    {n:'Descalcificación y huesos frágiles (fatiga de jaula)', a:'Problema de nutrición', s:'Huevos de cáscara delgada, gallinas que se echan y no se pueden parar, huesos y quilla que se quiebran fácil.', t:'Calcio y vitamina D3 según indique el veterinario; separar las aves caídas con agua y comida a mano.', p:'Alimento de postura completo, conchilla o carbonato de calcio grueso por la tarde y luz adecuada.'},
+    {n:'Aspergilosis', a:'Hongo (Aspergillus)', s:'Respiración con boca abierta, jadeo, falta de aire y muertes, sobre todo en pollitas. Viene de cama o alimento con moho.', t:'No hay tratamiento práctico: retirar la cama y el alimento enmohecido y desinfectar.', p:'Cama seca, alimento bien guardado, sin humedad ni moho, y limpieza de comederos.'},
+    {n:'Prolapso de cloaca y picaje (canibalismo)', a:'Problema de manejo', s:'Tejido rojo saliendo por la cloaca; otras gallinas lo picotean y pueden matarla. También picaje de plumas y heridas.', t:'Separar de inmediato, lavar con agua limpia y antiséptico suave; el veterinario valora si se recupera. Curar heridas con producto repelente.', p:'No adelantar la postura con pollitas muy livianas, evitar exceso de luz, hacinamiento y falta de proteína o sal; despique bien hecho.'},
+    {n:'Patas escamosas', a:'Ácaro (Knemidocoptes)', s:'Escamas de las patas levantadas, gruesas y con costras blancas; la gallina cojea en casos avanzados.', t:'Tratamiento antiparasitario o de aceite indicado por el veterinario, repetido según su indicación.', p:'Revisar las patas de las aves nuevas y limpiar perchas y nidos.'},
+    {n:'Pododermatitis (bumblefoot)', a:'Bacteria (Staphylococcus) tras una herida', s:'Bulto o callo duro en la planta de la pata, a veces con costra negra; cojera.', t:'Limpieza y curación de la herida; el veterinario decide si hay que abrir y drenar y si necesita antibiótico.', p:'Perchas lisas y no muy altas, piso sin piedras ni clavos y cama seca.'},
   ],
   vacas: [
     {n:'Mastitis', a:'Bacterias en la ubre', s:'Ubre caliente, hinchada o dura; leche con grumos, sangre o aguada. La subclínica no se ve: se detecta con la prueba CMT.', t:'Antibiótico intramamario o inyectable según el veterinario; ordeñar completo el cuarto afectado. Respetar el retiro de la leche.', p:'Higiene del ordeño, sellar pezones después de ordeñar, CMT mensual y buen manejo del secado.'},
@@ -2122,6 +2175,17 @@ const GUIA_SALUD = {
     {n:'Neumonía', a:'Virus y bacterias', s:'Tos, moco nasal, fiebre, respiración rápida y menos apetito.', t:'Antibiótico y antiinflamatorio recetados por el veterinario.', p:'Evitar estrés, hacinamiento y cambios bruscos; vacunas respiratorias.'},
     {n:'Fiebre de leche (hipocalcemia)', a:'Falta de calcio después del parto', s:'Vaca lechera recién parida: tambalea, orejas frías, se echa con la cabeza volteada hacia el flanco.', t:'Urgencia: calcio intravenoso aplicado por el veterinario.', p:'Dieta de preparto adecuada en las últimas semanas de preñez.'},
     {n:'Gabarro (pododermatitis)', a:'Bacterias en la pezuña', s:'Cojera, hinchazón y mal olor entre las pezuñas.', t:'Limpiar, recortar y tratar con antibiótico local o inyectable según el veterinario.', p:'Corrales secos, caminos sin piedras y pediluvios.'},
+    {n:'Estomatitis vesicular', a:'Virus (tipos New Jersey e Indiana)', s:'Fiebre, babeo, ampollas y llagas en la boca, la lengua, las ubres o las pezuñas; deja de comer y baja la leche. Se confunde con la fiebre aftosa.', t:'Sin tratamiento específico: alimento blando, agua y curación de las llagas. Se recuperan en unas 2 a 3 semanas. Reportar al SENASA: solo el laboratorio la distingue de la aftosa.', p:'Control de insectos, aislar animales nuevos o enfermos y usar guantes: puede contagiar a las personas.', grave:1},
+    {n:'Ojo rosado (queratoconjuntivitis)', a:'Bacteria (Moraxella bovis)', s:'Lagrimeo, ojo cerrado o sensible a la luz, mancha blanca o úlcera en el ojo. Más común en terneros y con moscas y polvo.', t:'Atención temprana: el antibiótico (en el ojo o inyectado) solo con receta del veterinario. Sin tratamiento el ojo puede nublarse en 2 o 3 días y el animal quedar ciego.', p:'Control de moscas, sombra, separar los enfermos y vacunar contra Moraxella donde el veterinario lo recomiende.'},
+    {n:'Leptospirosis', a:'Bacteria (Leptospira)', s:'Abortos, terneros débiles, baja de leche, fiebre, orina con sangre y a veces piel amarilla.', t:'Antibióticos recetados por el veterinario. Se contagia a las personas por la orina: usar guantes.', p:'Vacunación del hato, control de ratas y no dejar que el ganado tome agua estancada.', grave:1},
+    {n:'Diarrea viral bovina (DVB)', a:'Virus', s:'Diarrea, fiebre, llagas en la boca, abortos, terneros nacidos débiles o con defectos y problemas para preñar. Algunos animales quedan portadores toda la vida.', t:'Sin cura: el veterinario hace pruebas para encontrar y sacar a los portadores.', p:'Vacunación, comprar animales con prueba negativa y cuarentena de los nuevos.'},
+    {n:'Rinotraqueítis infecciosa bovina (IBR)', a:'Virus (herpesvirus)', s:'Fiebre, secreción nasal, nariz enrojecida (nariz roja), tos, ojos llorosos, abortos y baja de leche.', t:'Sin tratamiento específico; el veterinario puede indicar antibiótico para infecciones secundarias.', p:'Vacunación y cuarentena de animales nuevos.'},
+    {n:'Timpanismo (empanzamiento)', a:'Problema digestivo', s:'Lado izquierdo de la panza muy inflado, el animal se queja, patea la barriga, respira con dificultad y puede morir en pocas horas.', t:'Urgencia: llamar al veterinario. Mantener al animal de pie y caminando; no punzar sin saber hacerlo.', p:'Cambios de pasto o de alimento graduales, no soltar ganado con hambre en pasto tierno, mojado o con mucha leguminosa.', grave:1},
+    {n:'Fasciola hepática (duela del hígado)', a:'Parásito (Fasciola hepatica)', s:'Adelgazamiento, anemia, papada hinchada (edema), baja de leche y diarrea; se ve en fincas con zonas pantanosas.', t:'Desparasitante para fasciola indicado por el veterinario, después de un examen de heces.', p:'Cercar charcos y zonas pantanosas (ahí vive el caracol que la transmite) y desparasitar según el calendario.'},
+    {n:'Tuberculosis bovina', a:'Bacteria (Mycobacterium bovis)', s:'Pérdida de peso, tos crónica, ganglios inflamados y bajo rendimiento; puede no notarse por mucho tiempo.', t:'No se trata. Es de control oficial: los positivos se reportan al SENASA. Se contagia a las personas por la leche sin hervir.', p:'Prueba de tuberculina periódica, comprar animales con prueba negativa y pasteurizar o hervir la leche.', grave:1},
+    {n:'Retención de placenta y metritis', a:'Problema del parto con infección', s:'Placenta que no sale en las 12 a 24 horas después del parto, flujo con mal olor, fiebre y baja de leche.', t:'No jalar la placenta. Llamar al veterinario para el tratamiento.', p:'Buena alimentación y minerales en el preparto, parto en lugar limpio y vigilar a las vacas recién paridas.'},
+    {n:'Papilomatosis (verrugas)', a:'Virus (papiloma)', s:'Verrugas en la cabeza, el cuello o los pezones, más en animales jóvenes.', t:'Muchas se caen solas; si molestan para ordeñar, el veterinario las quita o indica una autovacuna.', p:'Desinfectar equipos de tatuaje, descorne y ordeño, y separar animales muy afectados.'},
+    {n:'Tétanos', a:'Bacteria (Clostridium tetani)', s:'Rigidez, orejas y cola tiesas, tercer párpado visible, se asusta con el ruido y cae con las patas estiradas; suele aparecer tras heridas, castración o descorne.', t:'Urgencia veterinaria; lugar oscuro y tranquilo.', p:'Vacuna clostridial (muchas incluyen tétanos) y desinfección de heridas.', grave:1},
   ],
   ovejas: [
     {n:'Hemoncosis (parásito de la sangre en el estómago)', a:'Parásito (Haemonchus contortus)', s:'Anemia: mucosa del ojo pálida (método FAMACHA), "papada" o hinchazón bajo la mandíbula, debilidad y muertes en época lluviosa.', t:'Desparasitar solo a los animales que lo necesiten según FAMACHA, con un producto que funcione en la finca (hay mucha resistencia).', p:'Rotación de potreros, no sobrepastorear, revisar FAMACHA cada 2–3 semanas en lluvias.', grave:1},
@@ -2134,6 +2198,15 @@ const GUIA_SALUD = {
     {n:'Miasis (gusanera)', a:'Larvas de mosca', s:'Heridas, ombligos o la cola con larvas y mal olor.', t:'Limpiar, retirar las larvas y aplicar larvicida y cicatrizante.', p:'Curar ombligos al nacer y toda herida de inmediato.'},
     {n:'Toxemia de preñez', a:'Problema metabólico', s:'Oveja al final de la preñez que se aparta, no come, se ve ciega o tiembla.', t:'Urgencia veterinaria (energía rápida como propilenglicol o glucosa).', p:'Buena alimentación en el último mes de gestación, sobre todo con mellizos.'},
     {n:'Anaplasmosis y babesiosis', a:'Parásitos de la sangre (garrapata)', s:'Fiebre, anemia, debilidad y orina oscura. Ya se reportaron en ovejas de Costa Rica.', t:'Tratamiento veterinario como en el ganado.', p:'Control de garrapatas y agujas desechables.'},
+    {n:'Enfermedad del músculo blanco', a:'Falta de selenio y vitamina E', s:'Corderos que se cansan, tiemblan, caminan tiesos, no pueden pararse o mamar; en casos graves fallas del corazón y muerte.', t:'El veterinario indica la aplicación de selenio y vitamina E. Ojo: el selenio en exceso es tóxico.', p:'Sales minerales con selenio para las ovejas y suplemento en la preñez según el veterinario.'},
+    {n:'Coccidiosis', a:'Parásito (Eimeria)', s:'Corderos de 3 semanas a 6 meses con diarrea (a veces con sangre o moco), deshidratación y poco crecimiento.', t:'Anticoccidial indicado por el veterinario y suero oral para hidratar.', p:'Corrales limpios y secos, comederos y bebederos donde no caigan heces y no amontonar animales.'},
+    {n:'Urolitiasis (cálculos en la orina)', a:'Problema de alimentación', s:'Machos castrados o carneros que pujan para orinar, gotean, se patean la barriga o se quedan con la cola levantada.', t:'Urgencia veterinaria: un bloqueo total puede reventar la vejiga.', p:'Dieta con el equilibrio de calcio y fósforo que indique el técnico, mucha agua limpia y no exceso de concentrado.', grave:1},
+    {n:'Timpanismo', a:'Problema digestivo', s:'Barriga izquierda muy inflada, dolor, respiración difícil y muerte rápida.', t:'Urgencia: llamar al veterinario y mantener a la oveja de pie.', p:'Cambios de pasto y de alimento graduales; no soltar con hambre en pasto tierno o con mucha leguminosa.', grave:1},
+    {n:'Paratuberculosis (enfermedad de Johne)', a:'Bacteria (Mycobacterium avium paratuberculosis)', s:'Ovejas adultas que adelgazan poco a poco aunque coman bien; a veces diarrea y lana de mala calidad.', t:'No tiene cura: el veterinario confirma con análisis y recomienda descartar.', p:'Comprar animales de fincas sanas y evitar que los corderos se contaminen con heces de adultas.'},
+    {n:'Sarna y piojos', a:'Ácaros y piojos', s:'Picazón, se rascan contra cercas, pierden lana o pelo, costras y heridas en la piel.', t:'Producto antiparasitario indicado por el veterinario, repitiendo según su indicación y tratando a todo el rebaño.', p:'Revisar y tratar a los animales nuevos antes de juntarlos con el rebaño.'},
+    {n:'Fasciola hepática (duela del hígado)', a:'Parásito (Fasciola hepatica)', s:'Adelgazamiento, anemia (mucosas pálidas), papada hinchada y muertes en ovejas que pastan en zonas húmedas.', t:'Desparasitante para fasciola indicado por el veterinario.', p:'Cercar charcos y zonas pantanosas y desparasitar según el calendario.'},
+    {n:'Listeriosis (enfermedad de las vueltas)', a:'Bacteria (Listeria)', s:'Oveja que camina en círculos, cabeza ladeada, oreja o párpado caído de un lado, babeo y abortos. Suele venir de ensilaje mal hecho o con tierra.', t:'Urgencia veterinaria: el antibiótico funciona mejor si se da temprano.', p:'No dar ensilaje dañado o con tierra y limpiar comederos.', grave:1},
+    {n:'Tétanos', a:'Bacteria (Clostridium tetani)', s:'Rigidez, patas estiradas, cola tiesa y sustos con el ruido, a menudo después de castrar, cortar la cola o de una herida.', t:'Urgencia veterinaria; lugar oscuro y tranquilo.', p:'Vacuna clostridial que incluya tétanos y desinfectar heridas y ombligo.', grave:1},
   ],
 };
 const FUENTES_SALUD = [
@@ -2142,6 +2215,10 @@ const FUENTES_SALUD = [
   ['Guía de enfermedades de aves de corral — INTA', 'https://produccion-animal.com.ar/produccion_aves/enfermedades_aves/90-enfermedades.pdf'],
   ['Protocolo de manejo sanitario de hato bovino — UNA Costa Rica', 'https://repositorio.una.ac.cr/'],
   ['Servicio Nacional de Salud Animal (SENASA)', 'https://www.senasa.go.cr/'],
+  ['Estomatitis vesicular en zonas lecheras de Costa Rica — Repositorio UNA', 'https://repositorio.una.ac.cr/items/11fbad0f-b93b-4efd-b950-0025eb58708e'],
+  ['Estomatitis vesicular (ficha técnica) — CFSPH, Iowa State University', 'https://www.cfsph.iastate.edu/Factsheets/es/vesicular_stomatitis-es.pdf'],
+  ['Laringotraqueítis infecciosa aviar — Organización Mundial de Sanidad Animal (OMSA)', 'https://www.woah.org/es/enfermedad/laringotraqueitis-infecciosa-aviar/'],
+  ['Enfermedades nutricionales de las ovejas — Manual Veterinario MSD', 'https://www.msdvetmanual.com/es/manejo-y-nutrición/nutrición-ovejas/enfermedades-nutricionales-de-las-ovejas'],
 ];
 
 V.guiaSalud = () => {
@@ -2523,6 +2600,334 @@ const A = {
   editarEmpresa:()=>{ let r = DB.ajustes.find(x=>x.id==='empresa'); if (!r){ r = {...EMPRESA_DEF}; DB.ajustes.push(r); } abrirFormulario('ajustes', r); },
   okDialogo:()=>onOk?.(),
 };
+
+// =====================================================================
+//  GESTIÓN DE TRABAJADORES
+//  - Cada trabajador tiene su precio por hora.
+//  - Movimientos (colección movTrab): horas trabajadas (+), pagos (−) y
+//    descuentos o entregas en especie (−), cada uno con fecha y nota.
+//  - Saldo = trabajado − pagado − descontado. Puede quedar negativo
+//    (adelanto). El saldo de un mes pasa al siguiente.
+//  - Recordatorio en Inicio los últimos 3 días del mes y, si quedó algo
+//    pendiente, los primeros 5 días del mes siguiente.
+//  - Comprobante (imagen/PDF) del mes o de un pago, para enviar por WhatsApp.
+// =====================================================================
+const TIPO_MOV = {
+  trabajo:  {l:'Horas trabajadas',    ico:'⏱️', signo: 1, ent:'movHoras'},
+  pago:     {l:'Pago',                ico:'💵', signo:-1, ent:'movPago'},
+  descuento:{l:'Descuento o entrega', ico:'👢', signo:-1, ent:'movDesc'},
+};
+const mesActual = () => hoy().slice(0,7);
+const mesSumar = (m, n) => { const [y,mm] = m.split('-').map(Number); const d = new Date(y, mm-1+n, 1); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; };
+const nombreMes = m => { const [y,mm] = m.split('-').map(Number); const s = new Date(y, mm-1, 1).toLocaleDateString('es-CR',{month:'long', year:'numeric'}); return s[0].toUpperCase()+s.slice(1); };
+const ultimoDia = m => { const [y,mm] = m.split('-').map(Number); return new Date(y, mm, 0).getDate(); };
+const redondear = n => Math.round(Number(n||0)*100)/100;
+const montoMov = m => m.tipo==='trabajo' ? redondear(Number(m.horas||0)*Number(m.tarifa||0)) : redondear(m.monto);
+const movsDe = id => DB.movTrab.filter(m=>m.trabajadorId===id);
+const ordenMov = (a,b) => a.fecha.localeCompare(b.fecha) || String(a.creado||'').localeCompare(String(b.creado||''));
+const fmtHoras = h => `${Number(h||0).toLocaleString('es-CR',{maximumFractionDigits:2})} h`;
+
+// Estado de un mes: lo que venía del mes anterior + lo del mes
+function estadoMes(id, mes){
+  const L = movsDe(id), ini = mes+'-01';
+  const anterior = redondear(L.filter(m=>m.fecha<ini).reduce((s,m)=>s+TIPO_MOV[m.tipo].signo*montoMov(m), 0));
+  const delMes = L.filter(m=>m.fecha.slice(0,7)===mes).sort(ordenMov);
+  const suma = t => redondear(delMes.filter(m=>m.tipo===t).reduce((s,m)=>s+montoMov(m), 0));
+  const horas = delMes.filter(m=>m.tipo==='trabajo').reduce((s,m)=>s+Number(m.horas||0), 0);
+  const ganado = suma('trabajo'), pagado = suma('pago'), descontado = suma('descuento');
+  return {mes, anterior, delMes, horas, ganado, pagado, descontado, final: redondear(anterior+ganado-pagado-descontado)};
+}
+// Saldo a la fecha (todo lo registrado hasta hoy, incluido)
+const saldoTrab = (id, hasta=hoy()) => redondear(movsDe(id).filter(m=>m.fecha<=hasta).reduce((s,m)=>s+TIPO_MOV[m.tipo].signo*montoMov(m), 0));
+function textoSaldo(v){
+  if (v > 0.004)  return {cls:'warn', t:`Le debemos ${dinero(v)}`, c:'Le debemos'};
+  if (v < -0.004) return {cls:'info', t:`Nos debe ${dinero(-v)}`, c:'Nos debe (adelanto)'};
+  return {cls:'ok', t:'Al día', c:'Al día'};
+}
+
+// Recordatorios para Inicio
+function avisosTrabajadores(){
+  if (!puede('REPORTES')) return [];
+  const out = [], mes = mesActual(), dia = Number(hoy().slice(8)), ud = ultimoDia(mes);
+  DB.trabajadores.filter(t=>t.activo!=='No').forEach(t=>{
+    if (dia >= ud-2){
+      const e = estadoMes(t.id, mes);
+      if (e.final > 0.004) out.push({cls:'warn', i:'👷', t:`Fin de mes: hay que pagarle ${dineroCorto(e.final)} a ${t.nombre}`,
+        d:`${fmtHoras(e.horas)} trabajadas en ${nombreMes(mes).toLowerCase()}${e.anterior>0.004?` · incluye ${dineroCorto(e.anterior)} del mes pasado`:''}${e.descontado?` · ya se rebajaron ${dineroCorto(e.descontado)}`:''}`,
+        go:{v:'trabajador', p:{id:t.id}}});
+    } else if (dia <= 5){
+      const prev = mesSumar(mes,-1), e = estadoMes(t.id, prev), ahoraM = estadoMes(t.id, mes);
+      const pend = redondear(e.final - ahoraM.pagado - ahoraM.descontado);
+      if (pend > 0.004) out.push({cls:'bad', i:'👷', t:`Pendiente: pagarle ${dineroCorto(pend)} a ${t.nombre}`,
+        d:`Quedó del cierre de ${nombreMes(prev).toLowerCase()}`, go:{v:'trabajador', p:{id:t.id, mes:prev}}});
+    }
+  });
+  return out;
+}
+
+// --- Formularios (los tres guardan en la misma colección movTrab) ---
+const selTrab = () => DB.trabajadores.filter(t=>t.activo!=='No' || DB.movTrab.length).map(t=>[t.id, t.nombre+(t.activo==='No'?' (inactivo)':'')]);
+function entMov(tipo){
+  const base = {
+    col:'movTrab', titulo:'Movimientos', emo:TIPO_MOV[tipo].ico,
+    uno: tipo==='trabajo' ? 'registro de horas' : tipo==='pago' ? 'pago' : 'descuento',
+    onSave:(d, viejo)=>{ d.tipo = tipo; if (tipo==='trabajo') d.monto = montoMov(d); if (!viejo) d.creado = new Date().toISOString(); },
+    item:m=>({av:TIPO_MOV[tipo].ico, t1:`${TIPO_MOV[tipo].l} · ${dinero(montoMov(m))}`, t2:fFecha(m.fecha)}),
+  };
+  if (tipo==='trabajo') return {...base,
+    campos:()=>[{k:'trabajadorId',l:'Trabajador',t:'select',req:1,op:selTrab()},{k:'fecha',l:'Día trabajado',t:'date',req:1,def:hoy()},
+      {k:'horas',l:'Horas trabajadas',t:'number',req:1,hint:'Media hora = 0,5'},{k:'tarifa',l:'Precio por hora (₡)',t:'number',req:1,hint:'Se llena con el precio del trabajador; se puede cambiar para este día'},
+      {k:'nota',l:'Nota (opcional)',hint:'Ej.: chapia del potrero 2'}],
+    validar:d=>(d.horas<=0 ? 'Las horas deben ser mayores que cero.' : d.horas>24 ? 'Un día no puede tener más de 24 horas.' : d.tarifa<=0 ? 'Escribe el precio por hora.' : null)};
+  if (tipo==='pago') return {...base,
+    campos:()=>[{k:'trabajadorId',l:'Trabajador',t:'select',req:1,op:selTrab()},{k:'fecha',l:'Fecha del pago',t:'date',req:1,def:hoy()},
+      {k:'monto',l:'Monto pagado (₡)',t:'number',req:1,hint:'Si se le paga más de lo que lleva, el saldo queda a favor de la finca (adelanto).'},
+      {k:'metodo',l:'Forma de pago',t:'select',op:['Efectivo','SINPE Móvil','Transferencia'],def:'Efectivo'},{k:'nota',l:'Nota (opcional)',t:'area',hint:'Ej.: pago de la quincena'}],
+    validar:d=>(d.monto<=0 ? 'El monto debe ser mayor que cero.' : null)};
+  return {...base,
+    campos:()=>[{k:'trabajadorId',l:'Trabajador',t:'select',req:1,op:selTrab()},{k:'fecha',l:'Fecha',t:'date',req:1,def:hoy()},
+      {k:'concepto',l:'¿Qué se le dio o se le rebaja?',req:1,hint:'Ej.: botas nuevas, saco de alimento, préstamo'},{k:'monto',l:'Valor (₡)',t:'number',req:1},
+      {k:'nota',l:'Nota (opcional)',t:'area'}],
+    validar:d=>(d.monto<=0 ? 'El valor debe ser mayor que cero.' : null)};
+}
+Object.assign(ENT, {
+  trabajadores:{ titulo:'Trabajadores', uno:'trabajador', emo:'👷',
+    campos:()=>[{k:'nombre',l:'Nombre',req:1},{k:'telefono',l:'Teléfono (WhatsApp)',t:'tel',hint:'Para enviarle el comprobante'},{k:'puesto',l:'Labor o puesto',hint:'Ej.: peón, ordeño, galpones'},
+      {k:'tarifa',l:'Precio por hora (₡)',t:'number',req:1,def:1250},{k:'activo',l:'Activo',t:'select',op:['Sí','No'],def:'Sí'},{k:'notas',l:'Notas',t:'area'}],
+    validar:d=>(d.tarifa<=0 ? 'Escribe el precio por hora.' : null),
+    item:t=>({av:esc((t.nombre||'?')[0]), t1:t.nombre, t2:`${t.puesto||'Trabajador'} · ${dineroCorto(t.tarifa)} por hora`}) },
+  movHoras: entMov('trabajo'), movPago: entMov('pago'), movDesc: entMov('descuento'),
+});
+
+// Total en vivo en el formulario de horas
+function trabCalcVivo(){
+  const f = document.getElementById('frm'); if (!f || !f.elements.horas) return;
+  const box = f.querySelector('.field[data-k="tarifa"]');
+  let out = f.querySelector('.trab-vivo'); if (!out){ out = document.createElement('div'); out.className = 'trab-vivo'; box.after(out); }
+  const upd = () => { const h = Number(f.elements.horas.value), p = Number(f.elements.tarifa.value);
+    out.innerHTML = h>0 && p>0 ? `<span>${fmtHoras(h)} × ${dinero(p)}</span><b>${dinero(redondear(h*p))}</b>` : '<span>Escribe las horas para ver el total</span>'; };
+  ['horas','tarifa'].forEach(k=>f.elements[k].addEventListener('input', upd));
+  f.elements.trabajadorId.addEventListener('change', ()=>{ const t = DB.trabajadores.find(x=>x.id===f.elements.trabajadorId.value); if (t && !FORM.id){ f.elements.tarifa.value = t.tarifa; upd(); } });
+  upd();
+}
+function abrirMov(tipo, idTrab, mov){
+  const t = DB.trabajadores.find(x=>x.id===idTrab);
+  const ent = TIPO_MOV[tipo].ent;
+  if (mov) abrirFormulario(ent, mov); else abrirFormulario(ent, null, {pre:{trabajadorId:idTrab, tarifa:t?.tarifa}});
+  if (tipo==='trabajo') trabCalcVivo();
+}
+
+// --------- Pantallas ---------
+V.trabajadores = () => {
+  const act = DB.trabajadores.filter(t=>t.activo!=='No'), inact = DB.trabajadores.filter(t=>t.activo==='No');
+  const mes = mesActual();
+  const porPagar = act.reduce((s,t)=>s+Math.max(0, saldoTrab(t.id)), 0);
+  const horasMes = act.reduce((s,t)=>s+estadoMes(t.id, mes).horas, 0);
+  const fila = t => { const s = textoSaldo(saldoTrab(t.id)), e = estadoMes(t.id, mes);
+    return `<button class="row anim-in" data-a="go" data-p="${jp({v:'trabajador', p:{id:t.id}})}"><div class="av">${esc((t.nombre||'?')[0])}</div>
+      <div class="tx"><div class="t1">${esc(t.nombre)}</div><div class="t2">${esc(t.puesto||'Trabajador')} · ${dineroCorto(t.tarifa)}/h · ${fmtHoras(e.horas)} este mes</div></div>
+      <div class="rt"><span class="badge ${s.cls}">${s.t}</span></div></button>`; };
+  let body = avisosTrabajadores().map(a=>`<button class="alert anim-in ${a.cls}" data-a="go" data-p="${jp(a.go)}"><div class="ai">${a.i}</div><div><b>${esc(a.t)}</b><span>${esc(a.d)}</span></div></button>`).join('');
+  body += `<div class="grid2"><div class="stat accent anim-in" style="--ac:var(--warn)"><div class="v">${dineroCorto(porPagar)}</div><div class="l">Por pagar hoy</div></div>
+    <div class="stat accent anim-in" style="--ac:var(--primary)"><div class="v">${fmtHoras(horasMes)}</div><div class="l">Trabajadas en ${nombreMes(mes).split(' ')[0].toLowerCase()}</div></div></div>`;
+  body += `<div class="section-title">Trabajadores activos</div>` + (act.length ? `<div class="list">${act.map(fila).join('')}</div>`
+    : vacio('👷', 'Aún no hay trabajadores', 'Toca el botón + para agregar el primero con su precio por hora.'));
+  if (inact.length) body += `<div class="section-title">Inactivos</div><div class="list">${inact.map(fila).join('')}</div>`;
+  body += `<div class="hint" style="margin:14px 4px 0;line-height:1.5">El saldo suma las horas trabajadas y resta los pagos y lo que se le entregó (botas, préstamos…). Si se le pagó por adelantado, queda <b>a favor de la finca</b> y se rebaja de lo que trabaje después.</div>`;
+  return {titulo:'Trabajadores', sub:'Horas, pagos y saldo de cada uno', emo:'👷', back:true, body, fab:{a:'nuevo', p:{ent:'trabajadores'}}};
+};
+
+V.trabajador = ({id, mes}) => {
+  const t = DB.trabajadores.find(x=>x.id===id);
+  if (!t) return {titulo:'Trabajador', back:true, body:vacio('👷','No se encontró el trabajador','Puede que se haya eliminado en otro dispositivo.')};
+  mes = mes || mesActual();
+  const e = estadoMes(id, mes), sf = textoSaldo(e.final), sa = textoSaldo(e.anterior);
+  const esActual = mes===mesActual();
+  const linea = (k, v, cls='') => `<div class="trab-l ${cls}"><span>${k}</span><b>${v}</b></div>`;
+  let body = `<div class="trab-mes"><button class="iconbtn" data-a="trabMes" data-p="${jp({id, mes:mesSumar(mes,-1)})}" aria-label="Mes anterior">‹</button>
+      <b>${nombreMes(mes)}</b><button class="iconbtn" data-a="trabMes" data-p="${jp({id, mes:mesSumar(mes,1)})}" aria-label="Mes siguiente" ${esActual?'disabled':''}>›</button></div>`;
+  body += `<div class="card pad trab-resumen anim-in">
+    <div class="trab-saldo ${sf.cls}"><span>${esActual?'Saldo a hoy':'Saldo al cierre del mes'}</span><b>${dinero(Math.abs(e.final))}</b><em>${sf.c}</em></div>
+    ${linea(`Del mes anterior <small>${sa.cls==='ok'?'sin saldo':e.anterior>0?'se le debía':'nos debía'}</small>`, `${e.anterior<0?'−':e.anterior>0?'+':''}${dinero(Math.abs(e.anterior))}`)}
+    ${linea(`Trabajado <small>${fmtHoras(e.horas)}</small>`, `+${dinero(e.ganado)}`, 'mas')}
+    ${linea('Pagado', `−${dinero(e.pagado)}`, 'menos')}
+    ${linea('Descuentos y entregas', `−${dinero(e.descontado)}`, 'menos')}
+  </div>`;
+  body += `<div class="trab-acciones"><button class="btn fill" data-a="trabMov" data-p="${jp({tipo:'trabajo', id})}">⏱️ Horas</button>
+    <button class="btn tonal" data-a="trabMov" data-p="${jp({tipo:'pago', id})}">💵 Pago</button>
+    <button class="btn tonal" data-a="trabMov" data-p="${jp({tipo:'descuento', id})}">👢 Descuento</button></div>`;
+  body += `<button class="btn out block mt" data-a="trabComprobante" data-p="${jp({id, mes})}">🧾 Comprobante de ${nombreMes(mes).split(' ')[0].toLowerCase()}</button>`;
+  body += `<div class="section-title">Movimientos del mes <small>${e.delMes.length}</small></div>`;
+  body += e.delMes.length ? `<div class="list">${e.delMes.slice().reverse().map(m=>{ const T = TIPO_MOV[m.tipo];
+      const det = m.tipo==='trabajo' ? `${fmtHoras(m.horas)} × ${dineroCorto(m.tarifa)}` : m.tipo==='pago' ? (m.metodo||'Efectivo') : 'Se rebaja del saldo';
+      return `<div class="row trab-mov" style="cursor:default"><div class="av">${T.ico}</div>
+        <div class="tx"><div class="t1">${m.tipo==='descuento'?esc(m.concepto||T.l):T.l}</div><div class="t2">${fFecha(m.fecha)} · ${esc(det)}${m.nota?` · ${esc(m.nota)}`:''}</div></div>
+        <div class="rt"><b class="${T.signo>0?'trab-mas':'trab-menos'}">${T.signo>0?'+':'−'}${dineroCorto(montoMov(m))}</b>
+          <span class="trab-btns">${m.tipo==='pago'?`<button class="iconbtn" data-a="trabRecibo" data-p="${jp({id, pago:m.id})}" aria-label="Recibo de este pago" title="Recibo">🧾</button>`:''}
+          <button class="iconbtn" data-a="trabEditarMov" data-p="${jp({mid:m.id})}" aria-label="Editar" title="Editar">${ic('edit')}</button>
+          <button class="iconbtn" data-a="trabBorrarMov" data-p="${jp({mid:m.id})}" aria-label="Eliminar" title="Eliminar">${ic('del')}</button></span></div></div>`; }).join('')}</div>`
+    : `<div class="muted">No hay movimientos en ${nombreMes(mes).toLowerCase()}.</div>`;
+  body += `<div class="section-title">Datos</div><div class="card pad trab-datos">
+    ${t.telefono?`<div><span>Teléfono</span><b>${esc(t.telefono)}</b></div>`:''}<div><span>Labor</span><b>${esc(t.puesto||'—')}</b></div>
+    <div><span>Precio por hora</span><b>${dinero(t.tarifa)}</b></div><div><span>Estado</span><b>${t.activo==='No'?'Inactivo':'Activo'}</b></div>
+    ${t.notas?`<div><span>Notas</span><b>${esc(t.notas)}</b></div>`:''}
+    <div class="btnrow mt"><button class="btn out" data-a="editar" data-p="${jp({ent:'trabajadores', id})}">${ic('edit')}Editar datos</button>
+    <button class="btn out" data-a="trabBorrar" data-p="${jp({id})}">${ic('del')}Eliminar</button></div></div>`;
+  return {titulo:t.nombre, sub:`${t.puesto||'Trabajador'} · ${dineroCorto(t.tarifa)} por hora`, emo:'👷', back:true, body};
+};
+
+// --------- Comprobante (canvas → PNG/PDF) ---------
+const TRC = {png:null, pdf:null, url:null, nombre:'', id:null, texto:''};
+async function dibujarComprobante(t, mes, pagoId){
+  await fuentesListas();
+  const W=1240, H=1754, M=88, F='"Segoe UI", Roboto, system-ui, sans-serif';
+  const fI = (w,s) => `${w} ${s}px Inter, ${F}`, fN = (w,s) => `${w} ${s}px Nunito, ${F}`;
+  const cv = document.createElement('canvas'); cv.width=W; cv.height=H; const x = cv.getContext('2d');
+  const emp = empresa(), e = estadoMes(t.id, mes), pago = pagoId ? DB.movTrab.find(m=>m.id===pagoId) : null;
+  const BAND='#1F4D3A', CREMA='#F6F1E7', PAPEL='#FFFDF8', TINTA='#1E2A22', GRIS='#6B6A5E', LINEA='#E4DACA', YEMA='#E8A33D', VERDE='#2F6B4A', ROJO='#B23A2E';
+  const crema70 = 'rgba(246,241,231,.74)';
+  x.fillStyle=PAPEL; x.fillRect(0,0,W,H);
+  x.fillStyle=BAND; x.fillRect(0,0,W,320);
+  x.save(); x.beginPath(); x.rect(0,0,W,310); x.clip();
+  x.globalAlpha=.14; x.fillStyle=YEMA; x.beginPath(); x.arc(W*.67,276,80,0,Math.PI*2); x.fill(); x.globalAlpha=.9; x.beginPath(); x.arc(W*.67,276,48,0,Math.PI*2); x.fill(); x.globalAlpha=1; x.restore();
+  x.fillStyle='#2A6149'; x.beginPath(); x.moveTo(0,272); x.bezierCurveTo(220,206,440,228,660,262); x.bezierCurveTo(880,296,1060,228,W,252); x.lineTo(W,320); x.lineTo(0,320); x.fill();
+  x.fillStyle=PAPEL; x.beginPath(); x.moveTo(0,320); x.bezierCurveTo(W*.3,304,W*.7,336,W,316); x.lineTo(W,342); x.lineTo(0,342); x.fill();
+  const logo = await cargarImg(typeof LOGO_GRANDE!=='undefined' ? LOGO_GRANDE : LOGO);
+  if (logo){ x.save(); rr(x,M,60,120,120,30); x.clip(); x.drawImage(logo,M,60,120,120); x.restore(); }
+  const nx = M+148;
+  texto(x, ajustar(x, emp.nombre, 500, fN(900,42)), nx, 112, {f:fN(900,42), c:CREMA});
+  const l1 = [emp.cedula && `Céd. ${emp.cedula}`, emp.telefono && `Tel. ${emp.telefono}`].filter(Boolean).join('  ·  ');
+  if (l1) texto(x, ajustar(x, l1, 500, fI(400,21)), nx, 150, {f:fI(400,21), c:crema70});
+  texto(x, pago ? 'RECIBO DE PAGO' : 'COMPROBANTE DE PAGO', W-M, 96, {f:fI(600,21), c:YEMA, a:'right', ls:5});
+  texto(x, pago ? fFecha(pago.fecha) : nombreMes(mes), W-M, 152, {f:fN(900,48), c:CREMA, a:'right'});
+  texto(x, `Emitido el ${fFecha(hoy())}`, W-M, 190, {f:fI(400,21), c:crema70, a:'right'});
+
+  // Trabajador + monto destacado
+  let y = 384; const cw = (W-2*M-28)/2, ch = 200;
+  const tarjeta = (cx, tit) => { x.fillStyle='#FFFFFF'; rr(x,cx,y,cw,ch,26); x.fill(); x.strokeStyle=LINEA; x.lineWidth=2; x.stroke(); texto(x, tit, cx+32, y+48, {f:fI(600,17), c:GRIS, ls:3}); };
+  tarjeta(M, 'TRABAJADOR');
+  texto(x, ajustar(x, t.nombre, cw-64, fN(800,34)), M+32, y+98, {f:fN(800,34), c:TINTA});
+  [t.puesto, `${dinero(t.tarifa)} por hora`, t.telefono && `Tel. ${t.telefono}`].filter(Boolean).slice(0,2).forEach((s,i)=>texto(x, ajustar(x,s,cw-64,fI(400,22)), M+32, y+138+i*32, {f:fI(400,22), c:GRIS}));
+  const px = M+cw+28; x.fillStyle=BAND; rr(x,px,y,cw,ch,26); x.fill();
+  texto(x, pago ? 'MONTO PAGADO' : (esActualM(mes) ? 'SALDO A HOY' : 'SALDO AL CIERRE'), px+32, y+48, {f:fI(600,17), c:crema70, ls:3});
+  const grande = pago ? montoMov(pago) : Math.abs(e.final);
+  texto(x, dinero(grande), px+32, y+118, {f:fN(900,50), c:YEMA});
+  const sub = pago ? `${pago.metodo||'Efectivo'}${pago.nota?' · '+pago.nota:''}` : textoSaldo(e.final).c;
+  texto(x, ajustar(x, sub, cw-64, fI(400,22)), px+32, y+162, {f:fI(400,22), c:crema70});
+
+  // Detalle del mes
+  y = 640;
+  texto(x, `DETALLE DE ${nombreMes(mes).toUpperCase()}`, M, y, {f:fI(600,17), c:GRIS, ls:2});
+  const cD = W-M-420, cM = W-M;
+  texto(x, 'DETALLE', cD, y, {f:fI(600,17), c:GRIS, a:'right', ls:2}); texto(x, 'MONTO', cM, y, {f:fI(600,17), c:GRIS, a:'right', ls:2});
+  x.fillStyle=BAND; x.fillRect(M, y+18, W-2*M, 3);
+  y += 64;
+  const filas = [];
+  if (Math.abs(e.anterior) > 0.004) filas.push({t:e.anterior>0?'Saldo del mes anterior (se le debía)':'Saldo del mes anterior (adelanto)', d:'', m:e.anterior, nota:''});
+  e.delMes.forEach(m=>{ const T = TIPO_MOV[m.tipo];
+    filas.push({t:`${fCorta(m.fecha)} · ${m.tipo==='descuento'?(m.concepto||T.l):T.l}`, d: m.tipo==='trabajo' ? `${fmtHoras(m.horas)} × ${dineroCorto(m.tarifa)}` : m.tipo==='pago' ? (m.metodo||'Efectivo') : 'Se rebaja',
+      m: T.signo*montoMov(m), nota:m.nota||'', resaltar: pago && m.id===pago.id}); });
+  const maxFilas = 13, ver = filas.slice(0, maxFilas);
+  ver.forEach(f=>{ const alto = f.nota ? 74 : 52;
+    if (f.resaltar){ x.fillStyle='#FBEBD0'; rr(x, M-16, y-34, W-2*M+32, alto+6, 14); x.fill(); }
+    texto(x, ajustar(x, f.t, cD-M-200, fN(800,25)), M, y, {f:fN(800,25), c:TINTA});
+    if (f.nota) texto(x, ajustar(x, f.nota, cD-M-40, fI(400,19)), M, y+30, {f:fI(400,19), c:GRIS});
+    texto(x, f.d, cD, y, {f:fI(400,21), c:GRIS, a:'right'});
+    texto(x, `${f.m<0?'−':'+'}${dinero(Math.abs(f.m))}`, cM, y, {f:fI(600,23), c:f.m<0?ROJO:VERDE, a:'right'});
+    y += alto; x.fillStyle=LINEA; x.fillRect(M, y-26, W-2*M, 2); y += 6; });
+  if (filas.length > maxFilas) { texto(x, `…y ${filas.length-maxFilas} movimientos más (ver en la app)`, M, y, {f:'italic '+fI(400,20), c:GRIS}); y += 40; }
+  if (!filas.length){ texto(x, 'Sin movimientos este mes.', M, y, {f:fI(400,22), c:GRIS}); y += 50; }
+
+  // Totales
+  y += 14; const tx = W-M-480;
+  const filaT = (k, v, c=TINTA) => { texto(x, k, tx, y, {f:fI(400,22), c:GRIS}); texto(x, v, W-M, y, {f:fI(600,22), c, a:'right'}); y += 40; };
+  filaT(`Trabajado (${fmtHoras(e.horas)})`, `+${dinero(e.ganado)}`, VERDE);
+  filaT('Pagado', `−${dinero(e.pagado)}`, ROJO);
+  if (e.descontado) filaT('Descuentos y entregas', `−${dinero(e.descontado)}`, ROJO);
+  y += 6; x.fillStyle=BAND; rr(x, tx-28, y-6, 480+28, 96, 24); x.fill();
+  texto(x, ajustar(x, textoSaldo(e.final).c.toUpperCase(), 250, fI(600,19)), tx, y+54, {f:fI(600,19), c:crema70, ls:3});
+  texto(x, dinero(Math.abs(e.final)), W-M-28, y+60, {f:fN(900,40), c:YEMA, a:'right'});
+
+  // Firmas
+  const fy = Math.max(y+190, H-330);
+  [[M, 'Firma del trabajador'], [W/2+40, `Entregado por ${emp.nombre}`]].forEach(([fx, l])=>{
+    x.fillStyle='#9A9687'; x.fillRect(fx, fy, W/2-M-40, 2); texto(x, ajustar(x, l, W/2-M-40, fI(400,19)), fx, fy+32, {f:fI(400,19), c:GRIS}); });
+
+  // Pie y firma RF
+  x.fillStyle='#EEF2EA'; x.beginPath(); x.moveTo(0,H-130); x.bezierCurveTo(300,H-176,620,H-150,860,H-130); x.bezierCurveTo(1020,H-118,1140,H-150,W,H-140); x.lineTo(W,H); x.lineTo(0,H); x.fill();
+  x.font=fI(400,17); const a1='Generado con Pecuaria  ·  Hecho por ', wa=x.measureText(a1).width; x.font=fN(900,18); const wb=x.measureText('RF').width;
+  const fx = W/2-(wa+wb)/2; texto(x, a1, fx, H-44, {f:fI(400,17), c:'#7C8A79'});
+  const g = x.createLinearGradient(fx+wa,0,fx+wa+wb,0); g.addColorStop(0,'#4F5BFF'); g.addColorStop(1,'#A855F7');
+  x.font=fN(900,18); x.fillStyle=g; x.textAlign='left'; x.fillText('RF', fx+wa, H-44);
+  return cv;
+}
+const esActualM = m => m===mesActual();
+const slug = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w]+/g,'-').replace(/^-|-$/g,'');
+
+async function abrirComprobante(id, mes, pagoId){
+  const t = DB.trabajadores.find(x=>x.id===id); if (!t) return;
+  const pago = pagoId ? DB.movTrab.find(m=>m.id===pagoId) : null;
+  if (pago) mes = pago.fecha.slice(0,7);
+  const titulo = pago ? `Recibo de pago · ${fFecha(pago.fecha)}` : `Comprobante · ${nombreMes(mes)}`;
+  const sh = document.getElementById('sheet'); FORM = {ent:'_comprobante'};
+  sh.innerHTML = `<div class="grab"></div><h2>${esc(titulo)}</h2>
+    <div class="body"><div class="fact-prev"><div class="fact-cargando">Preparando el comprobante…</div></div>
+      <div class="hint" style="margin:10px 4px 0;line-height:1.5">${puedeCompartirArchivos() ? `Al tocar <b>Enviar</b> elige <b>WhatsApp</b> y el chat de <b>${esc(t.nombre)}</b>.` : `En esta computadora se abre el chat${t.telefono?` de <b>${esc(t.nombre)}</b>`:''} con el mensaje listo: la <b>imagen</b> se copia para pegarla con Ctrl+V y el <b>PDF</b> se guarda en Descargas.`}</div>
+      <div class="fact-guardar"><span>Guardar en este dispositivo:</span><button class="btn out" data-a="trabDescargar" data-p="${jp({t:'png'})}">${ic('down')}Imagen</button><button class="btn out" data-a="trabDescargar" data-p="${jp({t:'pdf'})}">${ic('down')}PDF</button></div>
+    </div>
+    <div class="foot"><button class="btn tonal" data-a="trabEnviar" data-p="${jp({t:'png'})}" disabled>🖼️ Enviar imagen</button><button class="btn fill" data-a="trabEnviar" data-p="${jp({t:'pdf'})}" disabled>📄 Enviar PDF</button></div>`;
+  sh.classList.add('on'); document.getElementById('scrim').classList.add('on');
+  try {
+    const cv = await dibujarComprobante(t, mes, pagoId);
+    const e = estadoMes(id, mes);
+    TRC.id = id; TRC.tel = t.telefono; TRC.quien = t.nombre;
+    TRC.nombre = `${pago?'Recibo':'Comprobante'}-${slug(t.nombre)}-${pago?pago.fecha:mes}`;
+    TRC.texto = pago ? `Hola ${t.nombre}, le enviamos el recibo del pago de ${dinero(montoMov(pago))} del ${fFecha(pago.fecha)}. — ${empresa().nombre}`
+      : `Hola ${t.nombre}, le enviamos el comprobante de ${nombreMes(mes).toLowerCase()}: ${fmtHoras(e.horas)} trabajadas, pagado ${dinero(e.pagado)}${e.descontado?`, descuentos ${dinero(e.descontado)}`:''}. ${textoSaldo(e.final).t}. — ${empresa().nombre}`;
+    TRC.png = await new Promise(r=>cv.toBlob(r,'image/png'));
+    TRC.pdf = await canvasAPdf(cv, `${titulo} - ${t.nombre}`);
+    if (TRC.url) URL.revokeObjectURL(TRC.url); TRC.url = URL.createObjectURL(TRC.png);
+    if (FORM?.ent!=='_comprobante') return;
+    sh.querySelector('.fact-prev').innerHTML = `<img src="${TRC.url}" alt="Vista previa del comprobante">`;
+    sh.querySelectorAll('[data-a=trabEnviar]').forEach(b=>b.disabled=false);
+  } catch(err){ sh.querySelector('.fact-prev').innerHTML = `<div class="fact-cargando">No se pudo generar el comprobante.</div>`; }
+}
+async function enviarComprobante(tipo){
+  if (!TRC.png) return;
+  const blob = tipo==='pdf' ? TRC.pdf : TRC.png;
+  const archivo = new File([blob], `${TRC.nombre}.${tipo}`, {type: blob.type});
+  if (navigator.canShare && navigator.canShare({files:[archivo]})){
+    try { await navigator.share({files:[archivo], title:TRC.nombre.replace(/-/g,' '), text:TRC.texto}); return; }
+    catch(e){ if (e.name==='AbortError') return; }
+  }
+  const tel = telWA(TRC.tel);
+  const copiada = tipo==='png' ? await copiarImagen(TRC.png) : false;
+  window.open(tel ? `https://wa.me/${tel}?text=${encodeURIComponent(TRC.texto)}` : `https://wa.me/?text=${encodeURIComponent(TRC.texto)}`, '_blank', 'noopener');
+  const guardada = await descargarBlob(blob, archivo.name);
+  const quien = tel ? `el chat de ${TRC.quien}` : 'WhatsApp';
+  elegir('Último paso: adjuntar y enviar', copiada
+    ? `Se abrió ${quien} con el mensaje listo y la imagen ya está copiada. Pega con Ctrl+V (en Mac, Cmd+V) y toca Enviar.`
+    : guardada ? `Se abrió ${quien} con el mensaje listo y el archivo se guardó en Descargas (${archivo.name}). Arrástralo al chat o usa el clip 📎 → Documento.`
+    : `Se abrió ${quien} con el mensaje listo, pero el archivo no se pudo guardar. Usa los botones "Guardar" y adjúntalo en el chat.`, [{l:'Entendido', cls:'fill'}]);
+}
+
+// --------- Acciones ---------
+Object.assign(A, {
+  trabMes:({id, mes})=>{ const c = actual(); c.p = {id, mes}; render(true); },
+  trabMov:({tipo, id})=>abrirMov(tipo, id),
+  trabEditarMov:({mid})=>{ const m = DB.movTrab.find(x=>x.id===mid); if (m) abrirMov(m.tipo, m.trabajadorId, m); },
+  trabBorrarMov:({mid})=>{ const m = DB.movTrab.find(x=>x.id===mid); if (!m) return; const T = TIPO_MOV[m.tipo];
+    confirmar('¿Eliminar este movimiento?', `${T.l} del ${fFecha(m.fecha)} por ${dinero(montoMov(m))}. El saldo se recalcula.`, ()=>{
+      borrarRegistro('movTrab', mid); guardarDB(); cerrarDialogo(); render(); snack('Movimiento eliminado'); }); },
+  trabBorrar:({id})=>{ const t = DB.trabajadores.find(x=>x.id===id); const n = movsDe(id).length;
+    confirmar(`¿Eliminar a ${t.nombre}?`, n ? `También se eliminarán sus ${n} movimientos. Si solo dejó de trabajar, mejor edítalo y márcalo como inactivo.` : 'Esta acción no se puede deshacer.', ()=>{
+      movsDe(id).forEach(m=>borrarRegistro('movTrab', m.id)); borrarRegistro('trabajadores', id); guardarDB(); cerrarDialogo(); atras(); snack('Trabajador eliminado'); }); },
+  trabComprobante:({id, mes})=>abrirComprobante(id, mes),
+  trabRecibo:({id, pago})=>abrirComprobante(id, null, pago),
+  trabEnviar:({t})=>enviarComprobante(t),
+  trabDescargar:({t})=>{ if (!TRC.png) return; descargarBlob(t==='pdf'?TRC.pdf:TRC.png, `${TRC.nombre}.${t}`); snack(t==='pdf'?'PDF guardado':'Imagen guardada'); },
+});
+
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-a]'); if (!t) return;
   const fn = A[t.dataset.a]; if (!fn) return;
