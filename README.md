@@ -122,6 +122,10 @@ Para cambiar de juego, en `index.html` busca `const SET_ICONOS = 'lucide';` y c�
 - **Pendientes y alertas** es un bloque desplegable. Cerrado muestra cuántas hay por sección y cuántas son urgentes; abierto las agrupa en Vacunas y tratamientos, Gallinas, Vacas, Ovejas, Inventario y Trabajadores (cada sección también se puede plegar).
 - **Acciones rápidas** por secciones (Gallinas, Vacas, Ovejas, Trabajadores). Las que requieren atención llevan el signo ⚠ y una nota: «Falta hoy» si no se han registrado los huevos o el conteo del día, «Dosis vencida», «por entregar» o «Hay que pagar». Al registrarlo, el aviso se quita solo.
 
+## Registro rápido de huevos por galpón
+
+En la lista de galpones, cada galpón tiene un botón naranja con un huevo (🥚+) junto a «huevos hoy». Al tocarlo se abre el registro de huevos con ese galpón y la fecha de hoy ya puestos; solo se escribe la cantidad.
+
 ## Inventario
 
 Pestaña propia en la barra (Inicio · Animales · Ventas · **Inventario** · Reportes · Más). Muestra el inventario de gallinas, vacas y ovejas en secciones desplegables, con buscador y aviso de lo que está bajo el mínimo. Con **+** se agrega un producto y se elige para qué animales es; se guarda automáticamente en esa sección.

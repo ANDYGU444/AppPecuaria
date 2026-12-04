@@ -586,6 +586,13 @@ details[open]>summary .chev{transform:rotate(180deg)}
 /* Lucide: trazo un poco más fino en tamaños grandes */
 .ph-lucide{stroke-width:1.9}
 .navitem svg.lu{width:22px;height:22px}
+/* Botón rápido para registrar huevos en cada galpón */
+.row-add{position:relative;flex:none;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);box-shadow:0 2px 8px color-mix(in srgb,var(--accent) 45%,transparent);transition:transform .18s var(--ease-bounce),filter .18s}
+.row-add:hover{filter:brightness(1.06)}.row-add:active{transform:scale(.9)}
+.row-add:focus-visible{outline:3px solid color-mix(in srgb,var(--accent) 55%,transparent);outline-offset:2px}
+.row-add .ph{width:24px;height:24px;color:var(--on-accent)!important}
+.row-add i{position:absolute;right:-5px;top:-5px;width:20px;height:20px;border-radius:50%;background:var(--primary);color:var(--on-primary);font-style:normal;font-weight:800;font-size:15px;line-height:20px;text-align:center;border:2px solid var(--surface)}
+.row .rt{min-width:72px}
 </style>
 
 </head>
@@ -1370,7 +1377,8 @@ const estadoBadge = e => ({Pendiente:'warn', Entregado:'ok', Anulado:'bad', Canc
 const ENT = {
   galpones:{ titulo:'Galpones', uno:'galpón', emo:'🏠', detalle:'galpon',
     campos:()=>[{k:'nombre',l:'Nombre',req:1},{k:'raza',l:'Raza / línea genética'},{k:'aves',l:'Aves actuales',t:'number',req:1},{k:'avesIniciales',l:'Aves al ingresar',t:'number'},{k:'fechaIngreso',l:'Fecha de ingreso',t:'date'},{k:'nacimiento',l:'Fecha de nacimiento de las pollitas',t:'date',hint:'Con esta fecha la app sabe en qué semana va el lote y qué le toca'}],
-    item:g=>({t1:g.nombre, t2:`${g.raza||'Sin raza'} · ${num(g.aves)} aves`, rt:`<b>${num(C.huevosDia(hoy(),g.id))}</b><span class="muted">huevos hoy</span>`}),
+    item:g=>({t1:g.nombre, t2:`${g.raza||'Sin raza'} · ${num(g.aves)} aves`,
+      qa: puede('AVICOLA') ? `<span class="row-add" role="button" tabindex="0" data-a="huevosGalpon" data-p="${jp({id:g.id})}" title="Registrar huevos de ${esc(g.nombre)}" aria-label="Registrar huevos de ${esc(g.nombre)}">${icono('egg')}<i>+</i></span>` : '', rt:`<b>${num(C.huevosDia(hoy(),g.id))}</b><span class="muted">huevos hoy</span>`}),
     resumen:l=>[{l:'Galpones',v:l.length},{l:'Aves totales',v:num(l.reduce((s,g)=>s+Number(g.aves),0))}] },
   huevos:{ titulo:'Recolección de huevos', uno:'registro', emo:'🥚',
     campos:()=>[{k:'fecha',l:'Fecha',t:'date',req:1,def:hoy()},{k:'galponId',l:'Galpón',t:'select',req:1,op:DB.galpones.map(g=>[g.id,g.nombre])},{k:'cantidad',l:'Cantidad de huevos',t:'number',req:1,hint:`${HUEVOS_POR_CARTON} huevos = 1 cartón`}],
@@ -1477,7 +1485,7 @@ function fila(entK, x, ac){
   return `<button class="row anim-in" ${ac?`style="--ac:${ac}"`:''} data-a="abrir" data-p="${jp({ent:entK,id:x.id})}">
     <div class="av">${it.av ?? ENT[entK].emo ?? '•'}</div>
     <div class="tx"><div class="t1">${esc(it.t1)}</div><div class="t2">${esc(it.t2)}</div></div>
-    ${it.rt?`<div class="rt">${it.rt}</div>`:''}</button>`;
+    ${it.qa||''}${it.rt?`<div class="rt">${it.rt}</div>`:''}</button>`;
 }
 
 // Gráfica de línea en SVG (equivalente a Canvas en Compose)
@@ -2748,6 +2756,7 @@ const A = {
   factDescargar:({t})=>{ const p=DB.pedidos.find(x=>x.id===FACT.id); if(!FACT.png) return; descargarBlob(t==='pdf'?FACT.pdf:FACT.png, `${FACT.nombre}.${t}`); snack(t==='pdf'?'PDF guardado':'Imagen guardada'); },
   editarEmpresa:()=>{ let r = DB.ajustes.find(x=>x.id==='empresa'); if (!r){ r = {...EMPRESA_DEF}; DB.ajustes.push(r); } abrirFormulario('ajustes', r); },
   okDialogo:()=>onOk?.(),
+  huevosGalpon:({id})=>{ abrirFormulario('huevos', null, {pre:{galponId:id, fecha:hoy()}}); setTimeout(()=>document.querySelector('#frm [name=cantidad]')?.focus(), 320); },
   nuevoStock:({area})=>abrirFormulario('stockInv', null, {pre:{area: area||'Gallina'}}),
 };
 
@@ -3078,6 +3087,7 @@ Object.assign(A, {
   trabDescargar:({t})=>{ if (!TRC.png) return; descargarBlob(t==='pdf'?TRC.pdf:TRC.png, `${TRC.nombre}.${t}`); snack(t==='pdf'?'PDF guardado':'Imagen guardada'); },
 });
 
+document.addEventListener('keydown', e=>{ if ((e.key==='Enter'||e.key===' ') && e.target.matches?.('[role=button][data-a]')){ e.preventDefault(); e.target.click(); } });
 document.addEventListener('click', e=>{
   const t = e.target.closest('[data-a]'); if (!t) return;
   const fn = A[t.dataset.a]; if (!fn) return;
