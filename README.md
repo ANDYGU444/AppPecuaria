@@ -133,6 +133,16 @@ Nueva especie en **Animales → Pollos de engorde**, con lotes (galpones), bajas
 - **Avisos en Inicio:** vacuna que toca o atrasada, alimento para pocos días, mortalidad alta y salida próxima.
 - **Etiquetas:** pendiente del diseño de la etiqueta del pollo empacado.
 
+## Ventas divididas
+
+La pestaña **Ventas** tiene tres partes: **Huevos** (pedidos de cartones de las gallinas ponedoras), **Pollos** (ventas de pollos de engorde) y **Clientes**. Una venta de pollos se cobra por kilo o por pollo, sale del lote elegido (no deja vender más pollos de los que hay) y genera la misma factura para WhatsApp, con la numeración compartida. Cuando se venden todos los pollos de un lote, el lote queda como vendido con su peso promedio. Los reportes suman las dos clases de ventas.
+
+## Borrar datos y datos de prueba
+
+En **Más → Sesión**:
+- **Agregar datos de prueba**: agrega lotes de pollos, bajas, pesajes, alimento, vacunas, ventas y gastos de ejemplo sin borrar nada (quedan marcados como «de prueba»).
+- **Borrar datos** (solo Administrador): se elige qué borrar (huevos, ventas, galpones, lotes de pollos, vacas, ovejas, inventario, gastos, trabajadores…) y si son todos los registros, solo los de un rango de fechas o solo los de prueba. Para confirmar hay que escribir **ELIMINAR**. Si el dispositivo está conectado a GitHub, el borrado llega también a los demás dispositivos.
+
 ## Registro rápido de huevos por galpón
 
 En la lista de galpones, cada galpón tiene un botón naranja con un huevo (🥚+) junto a «huevos hoy». Al tocarlo se abre el registro de huevos con ese galpón y la fecha de hoy ya puestos; solo se escribe la cantidad.
