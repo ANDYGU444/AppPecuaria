@@ -110,7 +110,21 @@ En **Más → Gestión → Gestión de trabajadores** cada trabajador tiene su p
 
 ## Íconos
 
-La interfaz usa íconos **Phosphor (estilo duotone, licencia MIT, phosphoricons.com)** incrustados en la app, así funcionan sin internet y se ven igual en todos los teléfonos. La gallina y la oveja se dibujaron a mano en el mismo estilo porque Phosphor no las trae. Los íconos toman el color de cada especie y del tema claro u oscuro.
+La app trae **dos juegos de íconos guardados**, incrustados para que funcionen sin internet:
+
+- **Lucide** (línea fina, licencia ISC, lucide.dev) — el que se usa ahora.
+- **Phosphor duotone** (dos tonos, licencia MIT, phosphoricons.com) — guardado como opción 1.
+
+Para cambiar de juego, en `index.html` busca `const SET_ICONOS = 'lucide';` y cámbialo por `'phosphor'` (o al revés). La gallina, la oveja y la vaca de Lucide están dibujadas a mano en el estilo de cada juego.
+
+## Inicio por secciones
+
+- **Pendientes y alertas** es un bloque desplegable. Cerrado muestra cuántas hay por sección y cuántas son urgentes; abierto las agrupa en Vacunas y tratamientos, Gallinas, Vacas, Ovejas, Inventario y Trabajadores (cada sección también se puede plegar).
+- **Acciones rápidas** por secciones (Gallinas, Vacas, Ovejas, Trabajadores). Las que requieren atención llevan el signo ⚠ y una nota: «Falta hoy» si no se han registrado los huevos o el conteo del día, «Dosis vencida», «por entregar» o «Hay que pagar». Al registrarlo, el aviso se quita solo.
+
+## Inventario
+
+Pestaña propia en la barra (Inicio · Animales · Ventas · **Inventario** · Reportes · Más). Muestra el inventario de gallinas, vacas y ovejas en secciones desplegables, con buscador y aviso de lo que está bajo el mínimo. Con **+** se agrega un producto y se elige para qué animales es; se guarda automáticamente en esa sección.
 
 ## Actualizar la app
 Sube el nuevo `index.html` y cambia `VERSION` en `sw.js`
