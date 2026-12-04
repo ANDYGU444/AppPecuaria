@@ -101,9 +101,9 @@ En **Más → Gestión → Gestión de trabajadores** cada trabajador tiene su p
 
 - **⏱️ Horas**: día, horas y precio por hora. El monto se calcula solo (ej.: 5 h × ₡1 250 = ₡6 250) y se suma a lo que se le debe.
 - **💵 Pago**: monto, forma de pago y nota. Se resta del saldo.
-- **👢 Descuento o entrega**: lo que se le da en especie o se le presta (ej.: botas nuevas ₡8 000). Se resta del saldo.
-- **Saldo**: trabajado − pagado − descontado. Puede quedar **negativo** cuando se le paga por adelantado: eso queda a favor de la finca y se rebaja de lo que trabaje después.
-- **Vista por mes**: lo que venía del mes anterior (deuda o adelanto), lo trabajado, lo pagado, los descuentos, el saldo final y la lista de movimientos (se pueden editar o borrar).
+- **➖ Rebajo**: lo que se le da en especie o se le presta (ej.: botas nuevas ₡8 000). Se resta del saldo.
+- **Saldo**: trabajado − pagado − rebajado. Puede quedar **negativo** cuando se le paga por adelantado: eso queda a favor de la finca y se rebaja de lo que trabaje después.
+- **Vista por mes**: lo que venía del mes anterior (deuda o adelanto), lo trabajado, lo pagado, los rebajos, el saldo final y la lista de movimientos (se pueden editar o borrar).
 - **Recordatorio**: los últimos 3 días del mes aparece en Inicio «Fin de mes: hay que pagarle ₡X a Juan». Si al empezar el mes quedó algo sin pagar, el aviso sigue los primeros 5 días.
 - **Comprobante**: del mes completo o de un pago (botón 🧾), con el detalle, las notas, líneas de firma y «Hecho por RF». Se envía por WhatsApp como imagen o PDF, igual que las facturas.
 - Lo ven los roles con permiso de **Reportes** (Administrador, Gerente y Contador).

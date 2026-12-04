@@ -1761,7 +1761,7 @@ V.mas = () => {
   if (puede('AVICOLA')) body += item('📅','Plan de manejo de ponedoras','De la pollita al descarte, semana a semana','go',{v:'planPonedoras'});
   if (puede('AVICOLA')||puede('PEDIDOS')) body += item('🏷️','Etiquetas para huevos','Diseña e imprime las etiquetas de los cartones','go',{v:'etiquetas'});
   if (puede('PEDIDOS')) body += item('🧾','Perfil de facturación','Datos del negocio que salen en las facturas','editarEmpresa');
-  if (puede('REPORTES')) body += item('👷','Gestión de trabajadores','Horas, pagos, descuentos y saldo de cada trabajador','go',{v:'trabajadores'});
+  if (puede('REPORTES')) body += item('👷','Gestión de trabajadores','Horas, pagos, rebajos y saldo de cada trabajador','go',{v:'trabajadores'});
   if (puede('REPORTES')) body += item('💸','Gastos','Registro de egresos','go',{v:'lista',p:{ent:'gastos'}});
   if (puede('USUARIOS')) body += item('👥','Usuarios y roles','Accesos de tu equipo','go',{v:'lista',p:{ent:'usuarios'}});
   body += `</div><div class="section-title">Datos y sincronización</div>${tarjetaGH()}<div>`;
@@ -2615,7 +2615,7 @@ const A = {
 const TIPO_MOV = {
   trabajo:  {l:'Horas trabajadas',    ico:'⏱️', signo: 1, ent:'movHoras'},
   pago:     {l:'Pago',                ico:'💵', signo:-1, ent:'movPago'},
-  descuento:{l:'Descuento o entrega', ico:'👢', signo:-1, ent:'movDesc'},
+  descuento:{l:'Rebajo', ico:'➖', signo:-1, ent:'movDesc'},
 };
 const mesActual = () => hoy().slice(0,7);
 const mesSumar = (m, n) => { const [y,mm] = m.split('-').map(Number); const d = new Date(y, mm-1+n, 1); return `${d.getFullYear()}-${pad2(d.getMonth()+1)}`; };
@@ -2670,7 +2670,7 @@ const selTrab = () => DB.trabajadores.filter(t=>t.activo!=='No' || DB.movTrab.le
 function entMov(tipo){
   const base = {
     col:'movTrab', titulo:'Movimientos', emo:TIPO_MOV[tipo].ico,
-    uno: tipo==='trabajo' ? 'registro de horas' : tipo==='pago' ? 'pago' : 'descuento',
+    uno: tipo==='trabajo' ? 'registro de horas' : tipo==='pago' ? 'pago' : 'rebajo',
     onSave:(d, viejo)=>{ d.tipo = tipo; if (tipo==='trabajo') d.monto = montoMov(d); if (!viejo) d.creado = new Date().toISOString(); },
     item:m=>({av:TIPO_MOV[tipo].ico, t1:`${TIPO_MOV[tipo].l} · ${dinero(montoMov(m))}`, t2:fFecha(m.fecha)}),
   };
@@ -2733,7 +2733,7 @@ V.trabajadores = () => {
   body += `<div class="section-title">Trabajadores activos</div>` + (act.length ? `<div class="list">${act.map(fila).join('')}</div>`
     : vacio('👷', 'Aún no hay trabajadores', 'Toca el botón + para agregar el primero con su precio por hora.'));
   if (inact.length) body += `<div class="section-title">Inactivos</div><div class="list">${inact.map(fila).join('')}</div>`;
-  body += `<div class="hint" style="margin:14px 4px 0;line-height:1.5">El saldo suma las horas trabajadas y resta los pagos y lo que se le entregó (botas, préstamos…). Si se le pagó por adelantado, queda <b>a favor de la finca</b> y se rebaja de lo que trabaje después.</div>`;
+  body += `<div class="hint" style="margin:14px 4px 0;line-height:1.5">El saldo suma las horas trabajadas y resta los pagos y los rebajos (cosas que se le dieron, préstamos…). Si se le pagó por adelantado, queda <b>a favor de la finca</b> y se rebaja de lo que trabaje después.</div>`;
   return {titulo:'Trabajadores', sub:'Horas, pagos y saldo de cada uno', emo:'👷', back:true, body, fab:{a:'nuevo', p:{ent:'trabajadores'}}};
 };
 
@@ -2751,11 +2751,11 @@ V.trabajador = ({id, mes}) => {
     ${linea(`Del mes anterior <small>${sa.cls==='ok'?'sin saldo':e.anterior>0?'se le debía':'nos debía'}</small>`, `${e.anterior<0?'−':e.anterior>0?'+':''}${dinero(Math.abs(e.anterior))}`)}
     ${linea(`Trabajado <small>${fmtHoras(e.horas)}</small>`, `+${dinero(e.ganado)}`, 'mas')}
     ${linea('Pagado', `−${dinero(e.pagado)}`, 'menos')}
-    ${linea('Descuentos y entregas', `−${dinero(e.descontado)}`, 'menos')}
+    ${linea('Rebajos', `−${dinero(e.descontado)}`, 'menos')}
   </div>`;
   body += `<div class="trab-acciones"><button class="btn fill" data-a="trabMov" data-p="${jp({tipo:'trabajo', id})}">⏱️ Horas</button>
     <button class="btn tonal" data-a="trabMov" data-p="${jp({tipo:'pago', id})}">💵 Pago</button>
-    <button class="btn tonal" data-a="trabMov" data-p="${jp({tipo:'descuento', id})}">👢 Descuento</button></div>`;
+    <button class="btn tonal" data-a="trabMov" data-p="${jp({tipo:'descuento', id})}">➖ Rebajo</button></div>`;
   body += `<button class="btn out block mt" data-a="trabComprobante" data-p="${jp({id, mes})}">🧾 Comprobante de ${nombreMes(mes).split(' ')[0].toLowerCase()}</button>`;
   body += `<div class="section-title">Movimientos del mes <small>${e.delMes.length}</small></div>`;
   body += e.delMes.length ? `<div class="list">${e.delMes.slice().reverse().map(m=>{ const T = TIPO_MOV[m.tipo];
@@ -2843,7 +2843,7 @@ async function dibujarComprobante(t, mes, pagoId){
   const filaT = (k, v, c=TINTA) => { texto(x, k, tx, y, {f:fI(400,22), c:GRIS}); texto(x, v, W-M, y, {f:fI(600,22), c, a:'right'}); y += 40; };
   filaT(`Trabajado (${fmtHoras(e.horas)})`, `+${dinero(e.ganado)}`, VERDE);
   filaT('Pagado', `−${dinero(e.pagado)}`, ROJO);
-  if (e.descontado) filaT('Descuentos y entregas', `−${dinero(e.descontado)}`, ROJO);
+  if (e.descontado) filaT('Rebajos', `−${dinero(e.descontado)}`, ROJO);
   y += 6; x.fillStyle=BAND; rr(x, tx-28, y-6, 480+28, 96, 24); x.fill();
   texto(x, ajustar(x, textoSaldo(e.final).c.toUpperCase(), 250, fI(600,19)), tx, y+54, {f:fI(600,19), c:crema70, ls:3});
   texto(x, dinero(Math.abs(e.final)), W-M-28, y+60, {f:fN(900,40), c:YEMA, a:'right'});
@@ -2883,7 +2883,7 @@ async function abrirComprobante(id, mes, pagoId){
     TRC.id = id; TRC.tel = t.telefono; TRC.quien = t.nombre;
     TRC.nombre = `${pago?'Recibo':'Comprobante'}-${slug(t.nombre)}-${pago?pago.fecha:mes}`;
     TRC.texto = pago ? `Hola ${t.nombre}, le enviamos el recibo del pago de ${dinero(montoMov(pago))} del ${fFecha(pago.fecha)}. — ${empresa().nombre}`
-      : `Hola ${t.nombre}, le enviamos el comprobante de ${nombreMes(mes).toLowerCase()}: ${fmtHoras(e.horas)} trabajadas, pagado ${dinero(e.pagado)}${e.descontado?`, descuentos ${dinero(e.descontado)}`:''}. ${textoSaldo(e.final).t}. — ${empresa().nombre}`;
+      : `Hola ${t.nombre}, le enviamos el comprobante de ${nombreMes(mes).toLowerCase()}: ${fmtHoras(e.horas)} trabajadas, pagado ${dinero(e.pagado)}${e.descontado?`, rebajos ${dinero(e.descontado)}`:''}. ${textoSaldo(e.final).t}. — ${empresa().nombre}`;
     TRC.png = await new Promise(r=>cv.toBlob(r,'image/png'));
     TRC.pdf = await canvasAPdf(cv, `${titulo} - ${t.nombre}`);
     if (TRC.url) URL.revokeObjectURL(TRC.url); TRC.url = URL.createObjectURL(TRC.png);
