@@ -122,6 +122,17 @@ Para cambiar de juego, en `index.html` busca `const SET_ICONOS = 'lucide';` y c�
 - **Pendientes y alertas** es un bloque desplegable. Cerrado muestra cuántas hay por sección y cuántas son urgentes; abierto las agrupa en Vacunas y tratamientos, Gallinas, Vacas, Ovejas, Inventario y Trabajadores (cada sección también se puede plegar).
 - **Acciones rápidas** por secciones (Gallinas, Vacas, Ovejas, Trabajadores). Las que requieren atención llevan el signo ⚠ y una nota: «Falta hoy» si no se han registrado los huevos o el conteo del día, «Dosis vencida», «por entregar» o «Hay que pagar». Al registrarlo, el aviso se quita solo.
 
+## Pollos de engorde
+
+Nueva especie en **Animales → Pollos de engorde**, con lotes (galpones), bajas, pesajes, alimento, plan semanal, vacunas, enfermedades, inventario y etiquetas.
+
+- **Lotes:** fecha de llegada de los pollitos (día 1), cuántos llegaron y días hasta la salida (42 por defecto; lo usual son 35 a 45). La app muestra el día del lote, cuántos días faltan para salir, los pollos vivos, la mortalidad y el peso esperado.
+- **Alimento:** se anotan las compras y los conteos de sacos (46 kg por defecto). Con una tabla de consumo por edad y los pollos vivos, la app calcula cuánto comen hoy, para cuántos días alcanza, la fecha límite para comprar y cuántos sacos faltan para terminar los lotes.
+- **Pesajes:** peso promedio de una muestra comparado con la meta de la edad.
+- **Plan y vacunas:** referencia de Marek (incubadora), Newcastle + Bronquitis (días 7–10), Gumboro (días 14–18) y refuerzo opcional; temperatura y alimento de cada semana. «Marcar aplicada» la registra en Vacunas y tratamientos.
+- **Avisos en Inicio:** vacuna que toca o atrasada, alimento para pocos días, mortalidad alta y salida próxima.
+- **Etiquetas:** pendiente del diseño de la etiqueta del pollo empacado.
+
 ## Registro rápido de huevos por galpón
 
 En la lista de galpones, cada galpón tiene un botón naranja con un huevo (🥚+) junto a «huevos hoy». Al tocarlo se abre el registro de huevos con ese galpón y la fecha de hoy ya puestos; solo se escribe la cantidad.
